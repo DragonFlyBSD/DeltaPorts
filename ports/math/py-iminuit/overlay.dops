@@ -1,0 +1,11 @@
+port math/py-iminuit
+type port
+reason "gcc's LTO link of _core fails with base ld.gold"
+target @any
+
+# iminuit turns IPO on whenever CMake says it is supported; base ld.gold
+# cannot link gcc's LTO objects for _core.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's|^set(CMAKE_INTERPROCEDURAL_OPTIMIZATION $${ipo_supported})|set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)|' \
+		${WRKSRC}/CMakeLists.txt
+MK
