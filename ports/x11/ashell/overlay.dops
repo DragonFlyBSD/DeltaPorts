@@ -1,0 +1,14 @@
+port x11/ashell
+type port
+reason "opt into cargo:extra for the rustix and inotify DragonFly patches; pipewire_init alias as on FreeBSD; no memfd_create (dragonfly/)"
+target @any
+
+mk eval USES "${USES:S/cargo/cargo:extra/}"
+
+# multimedia/pipewire renames pw_init/pw_deinit here too.
+text replace-once file files/patch-pipewire-sys-0.9.2 \
+     from "+#[cfg(target_os = \"freebsd\")]\n+pub use bindings::pipewire_init as pw_init;" \
+     to   "+#[cfg(any(target_os = \"freebsd\", target_os = \"dragonfly\"))]\n+pub use bindings::pipewire_init as pw_init;"
+text replace-once file files/patch-pipewire-sys-0.9.2 \
+     from "+#[cfg(target_os = \"freebsd\")]\n+pub use bindings::pipewire_deinit as pw_deinit;" \
+     to   "+#[cfg(any(target_os = \"freebsd\", target_os = \"dragonfly\"))]\n+pub use bindings::pipewire_deinit as pw_deinit;"
