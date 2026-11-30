@@ -1,0 +1,21 @@
+port multimedia/ossia-score
+type port
+reason "gcc, since llvm19's clang uses libc++ here and Qt, boost, spdlog and fmt libstdc++; no faust plugin (libfaust is libc++), no jk addon (gcc runs for hours); no eventfd for libremidi's PipeWire backend; no RTLD_DEEPBIND, loguru thread id, no STREAMS errc (dragonfly/)"
+target @any
+
+# libremidi's PipeWire backend needs eventfd and timerfd.
+mk add CMAKE_ON "LIBREMIDI_NO_PIPEWIRE"
+# libfaust's C++ API is libc++ (it links libLLVM); gcc 15 had not
+# finished the jk addon's unity file after 3 hours.
+mk remove LIB_DEPENDS "libfaust.so:audio/faust"
+text replace-once file Makefile from "score-plugin-pd;score-plugin-vst3\"" to "score-plugin-pd;score-plugin-vst3;score-plugin-faust;score-addon-jk\""
+
+mk remove USES "llvm:19"
+mk set USE_GCC_VERSION "15"
+# -fexperimental-library is libc++'s; gcc rejects it.
+text replace-once file Makefile from "-DCMAKE_CXX_FLAGS=\"-fexperimental-library\"" to "-DCMAKE_CXX_FLAGS=\"${CXXFLAGS}\""
+text replace-once file Makefile from "CXXFLAGS+=\t-fexperimental-library" to "CXXFLAGS+=\t"
+# gcc makes -mcx16's 16-byte atomics libatomic calls.
+mk block set condition "1" <<'MK'
+LDFLAGS+=	-latomic
+MK
