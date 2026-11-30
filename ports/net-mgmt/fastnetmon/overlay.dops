@@ -4,4 +4,6 @@ reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
 target @any
 
 mk add USES "ncurses"
-mk add CMAKE_ARGS "-DENABLE_NETMAP_SUPPORT:BOOL=OFF"
+# No netmap here; CMAKE_ON would win over a CMAKE_ARGS OFF.
+mk remove CMAKE_ON "ENABLE_NETMAP_SUPPORT"
+mk add CMAKE_OFF "ENABLE_NETMAP_SUPPORT"
