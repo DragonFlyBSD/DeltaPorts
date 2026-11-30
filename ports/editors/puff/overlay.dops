@@ -1,0 +1,9 @@
+port editors/puff
+type port
+reason "No libcurses on DragonFly"
+target @any
+
+# No libcurses on DragonFly; link the ncurses USES=ncurses provides.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's|-lcurses|${NCURSESLIBS}|' ${WRKSRC}/Makefile
+MK
