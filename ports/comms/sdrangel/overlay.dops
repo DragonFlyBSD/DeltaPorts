@@ -1,0 +1,8 @@
+port comms/sdrangel
+type port
+reason "bmake cannot read CMake's dependency files for this port"
+target @any
+
+# CMake makes Makefiles here, and bmake can't handle the escaped file
+# names in its dependency files.
+mk add USES "gmake"
