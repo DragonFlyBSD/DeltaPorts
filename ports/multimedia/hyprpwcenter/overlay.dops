@@ -1,0 +1,5 @@
+port multimedia/hyprpwcenter
+type port
+reason "GCC 14 for hyprutils' C++23 headers; libstdc++ 14 has no vector::append_range"
+target @any
+mk set USE_GCC_VERSION "14"
