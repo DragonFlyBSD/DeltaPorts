@@ -1,0 +1,4 @@
+port filesystems/xfuse
+type port
+reason "ENOATTR as on FreeBSD (dragonfly/)"
+target @any
