@@ -1,0 +1,13 @@
+port games/anki
+type port
+reason "anki's build has no DragonFly platform and can't run FreeBSD's esbuild"
+target @any
+
+# FreeBSD's esbuild and rollup binaries don't run here; take the wasm
+# builds FreeBSD uses on powerpc64le.
+text replace-once file Makefile \
+     from ".if ${ARCH} == powerpc64le || make(makesum)" \
+     to   ".if ${ARCH} == powerpc64le || ${OPSYS} == DragonFly || make(makesum)"
+text replace-once file Makefile \
+     from ".if ${ARCH} == powerpc64le\n# Replace every copy" \
+     to   ".if ${ARCH} == powerpc64le || ${OPSYS} == DragonFly\n# Replace every copy"
