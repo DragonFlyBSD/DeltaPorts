@@ -1,0 +1,14 @@
+port x11/hyprlock
+type port
+reason "GCC 14 for hyprutils' C++23 headers; no <malloc.h> here; eventfd from devel/libepoll-shim"
+target @any
+
+# A plain mk set lands in the .if exists(/usr/lib/libc++.so) block (poly-85cy).
+# AsyncResourceManager.cpp includes <sys/eventfd.h>, which DragonFly lacks;
+# the Makefile links with --as-needed, ahead of the objects.
+mk block set condition "1" <<'MK'
+USE_GCC_VERSION=	14
+LIB_DEPENDS+=	libepoll-shim.so:devel/libepoll-shim
+CXXFLAGS+=	-I${LOCALBASE}/include/libepoll-shim
+LDFLAGS+=	-L${LOCALBASE}/lib -Wl,--no-as-needed -lepoll-shim -Wl,--as-needed
+MK
