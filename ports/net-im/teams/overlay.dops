@@ -1,0 +1,26 @@
+port net-im/teams
+type port
+reason "DragonFly: build cbor-extract for electron42 with its clang22 + libc++"
+target @2026Q4
+
+# Electron's V8 headers need libc++; with gcc the module fails and
+# electron-builder leaves it out of app.asar.unpacked.
+# The block lands before bsd.port.mk, where OPSYS is not set yet.
+mk block set condition "1" <<'MK'
+BUILD_DEPENDS+=	clang22:devel/llvm22
+LIB_DEPENDS+=	libc++.so.1:devel/libcxx22
+LIB_DIRS+=	${LOCALBASE}/llvm22/lib
+ELECTRON_REBUILD_ENV+=	CC=${WRKDIR}/dfly-bin/cc CXX=${WRKDIR}/dfly-bin/c++
+MK
+
+mk target set dfly-patch <<'MK'
+	@${MKDIR} ${WRKDIR}/dfly-bin
+	@${PRINTF} '#!/bin/sh\nexec ${LOCALBASE}/bin/clang22 "$$@"\n' > ${WRKDIR}/dfly-bin/cc
+	@${PRINTF} '#!/bin/sh\ncase " $$* " in\n*" -c "*) exec ${LOCALBASE}/bin/clang++22 -stdlib=libc++ -cxx-isystem ${LOCALBASE}/llvm22/include/c++/v1 "$$@" ;;\nesac\nexec ${LOCALBASE}/bin/clang++22 -stdlib=libc++ -nostdlib++ "$$@" -L${LOCALBASE}/llvm22/lib -lc++ -lc++abi -lpthread -Wl,-rpath,${LOCALBASE}/llvm22/lib\n' > ${WRKDIR}/dfly-bin/c++
+	@${CHMOD} 755 ${WRKDIR}/dfly-bin/cc ${WRKDIR}/dfly-bin/c++
+MK
+
+# Strip the bundled ELF files built here, not only FreeBSD ones.
+text replace-once file Makefile \
+     from "${GREP} 'ELF.*FreeBSD'" \
+     to   "${GREP} 'ELF.*${OPSYS}'"
