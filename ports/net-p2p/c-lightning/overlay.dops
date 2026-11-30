@@ -1,6 +1,9 @@
 port net-p2p/c-lightning
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "ld.bfd; no byteswap.h for libwally-core; ccan endian and MINSIGSTKSZ (dragonfly/)"
 target @any
 
 mk add MAKE_ENV "LDVER=ld.bfd"
+# Base byteswap.h pulls in sys/endian.h's le32enc, which libwally-core's
+# scrypt.c also defines.
+mk add MAKE_ENV "ac_cv_header_byteswap_h=no"
