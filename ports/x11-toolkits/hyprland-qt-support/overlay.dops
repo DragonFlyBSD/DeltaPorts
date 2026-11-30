@@ -1,0 +1,5 @@
+port x11-toolkits/hyprland-qt-support
+type port
+reason "hyprlang's headers need C++23 <print>; base GCC 12 lacks it, use GCC 14 as hyprlang does"
+target @any
+mk set USE_GCC_VERSION "14"
