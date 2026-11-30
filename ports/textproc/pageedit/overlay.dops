@@ -1,0 +1,9 @@
+port textproc/pageedit
+type port
+reason "Qt tools need a UTF-8 locale; DragonFly has no C.UTF-8"
+target @any
+
+# LC_ALL is C here, so Qt tools print a locale warning that the build
+# then reads as file names.
+mk add CONFIGURE_ENV "LC_ALL=en_US.UTF-8"
+mk add MAKE_ENV "LC_ALL=en_US.UTF-8"
