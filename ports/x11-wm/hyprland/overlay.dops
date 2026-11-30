@@ -1,0 +1,12 @@
+port x11-wm/hyprland
+type port
+reason "C++26 #embed and string + string_view need GCC 15; no ranges::starts_with in its libstdc++; DragonFly fixes in dragonfly/"
+target @any
+
+# mk set lands in the .if block after bsd.port.mk.
+text line-insert-after file Makefile anchor "USE_GNOME=\tcairo glib20 pango" line "USE_GCC_VERSION=\t15"
+
+# CMake finds libinotify's sys/inotify.h through -isystem /usr/local/include,
+# takes it for libc's and does not link libinotify. (mk add would land in
+# the CMAKE_OFF line's comment.)
+text line-insert-after file Makefile anchor "CMAKE_OFF=\tCMAKE_CXX_SCAN_FOR_MODULES # avoid devel/llvm*" line "CMAKE_OFF+=\tHAS_INOTIFY"
