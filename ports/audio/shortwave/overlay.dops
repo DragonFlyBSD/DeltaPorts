@@ -1,0 +1,6 @@
+port audio/shortwave
+type port
+reason "opt into cargo:extra for the rustix and if-addrs DragonFly patches"
+target @any
+
+mk eval USES "${USES:S/cargo/cargo:extra/}"
