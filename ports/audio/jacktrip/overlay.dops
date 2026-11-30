@@ -1,0 +1,12 @@
+port audio/jacktrip
+type port
+reason "bmake cannot read CMake's dependency files; no SO_PRIORITY"
+target @any
+
+# CMake makes Makefiles here, and bmake can't handle the escaped file
+# names in its dependency files.
+mk add USES "gmake"
+# No SO_PRIORITY here either.
+text replace-once file files/patch-src_UdpDataProtocol.cpp \
+     from "#  if !defined(__FreeBSD__) //" \
+     to   "#  if !defined(__FreeBSD__) && !defined(__DragonFly__) //"
