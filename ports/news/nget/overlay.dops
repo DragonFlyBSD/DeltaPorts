@@ -4,3 +4,9 @@ reason "auto-converted from Makefile.DragonFly"
 target @any
 
 mk set USE_CXXSTD "c++11"
+
+# gcc 12 warns on configure's std::exit declaration and the recv checks
+# run with -Werror; write no exit declaration to confdefs.h.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^  echo $$ac_declaration  *>>confdefs\.h$$/  :/' ${WRKSRC}/configure
+MK
