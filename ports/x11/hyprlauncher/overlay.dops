@@ -1,0 +1,9 @@
+port x11/hyprlauncher
+type port
+reason "hyprutils' headers need C++23 <format>; base GCC 12 lacks it, use GCC 14 as hyprutils does"
+target @any
+
+# A plain mk set lands in the Makefile's .if block (poly-85cy).
+mk block set condition "1" <<'MK'
+USE_GCC_VERSION=	14
+MK
