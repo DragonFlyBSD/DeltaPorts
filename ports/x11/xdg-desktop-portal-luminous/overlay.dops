@@ -1,0 +1,6 @@
+port x11/xdg-desktop-portal-luminous
+type port
+reason "opt into cargo:extra for the notify and libwayshot DragonFly patches; no memfd_create for the screencast buffers (dragonfly/)"
+target @any
+
+mk eval USES "${USES:S/cargo/cargo:extra/}"
