@@ -18,3 +18,27 @@
  .    elif ${_ELECTRON_FEATURE_BUILD} == packager
  ELECTRON_MAKE_CMD?=	${NPM_EXEC_CMD} ${NPM_EXEC_FLAGS} electron-packager
  ELECTRON_MAKE_FLAGS+=	--platform=linux \
+@@ -443,7 +443,23 @@
+ ELECTRON_REBUILD_ENV+=	npm_config_runtime=electron
+ ELECTRON_REBUILD_ENV+=	npm_config_target=${ELECTRON_VER}
+ ELECTRON_REBUILD_ENV+=	npm_config_nodedir=${LOCALBASE}/share/electron${ELECTRON_VER_MAJOR}/node_headers
++
++.  if ${OPSYS} == DragonFly
++# Electron's V8 headers need libc++: native modules for electron build
++# with llvm22's clang and libc++.
++ELECTRON_REBUILD_ENV+=	CC=${WRKDIR}/dfly-bin/cc CXX=${WRKDIR}/dfly-bin/c++
++BUILD_DEPENDS+=	clang22:devel/llvm22
++LIB_DEPENDS+=	libc++.so.1:devel/libcxx22
++LIB_DIRS+=	${LOCALBASE}/llvm22/lib
++_USES_patch+=	990:electron-dfly-compilers
+ 
++electron-dfly-compilers:
++	@${MKDIR} ${WRKDIR}/dfly-bin
++	@${PRINTF} '#!/bin/sh\nexec ${LOCALBASE}/bin/clang22 "$$@"\n' > ${WRKDIR}/dfly-bin/cc
++	@${PRINTF} '#!/bin/sh\ncase " $$* " in\n*" -c "*) exec ${LOCALBASE}/bin/clang++22 -stdlib=libc++ -cxx-isystem ${LOCALBASE}/llvm22/include/c++/v1 "$$@" ;;\nesac\nexec ${LOCALBASE}/bin/clang++22 -stdlib=libc++ -nostdlib++ "$$@" -L${LOCALBASE}/llvm22/lib -lc++ -lc++abi -lpthread -Wl,-rpath,${LOCALBASE}/llvm22/lib\n' > ${WRKDIR}/dfly-bin/c++
++	@${CHMOD} 755 ${WRKDIR}/dfly-bin/cc ${WRKDIR}/dfly-bin/c++
++.  endif
++
+ MAKE_ENV+=	ELECTRON_OVERRIDE_DIST_PATH=${WRKDIR}/electron-dist
+ MAKE_ENV+=	ELECTRON_SKIP_BINARY_DOWNLOAD=1 	# don't download electron binary distribution
+ MAKE_ENV+=	PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1	# don't download browser for playwright
