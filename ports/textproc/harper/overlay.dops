@@ -1,0 +1,6 @@
+port textproc/harper
+type port
+reason "opt into cargo:extra for the libfuzzer-sys DragonFly patch"
+target @any
+
+mk eval USES "${USES:S/cargo/cargo:extra/}"
