@@ -1,0 +1,6 @@
+port devel/radicle
+type port
+reason "opt into cargo:extra for the signals_receipts DragonFly patch"
+target @any
+
+mk eval USES "${USES:S/cargo/cargo:extra/}"
