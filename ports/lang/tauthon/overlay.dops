@@ -1,6 +1,16 @@
 port lang/tauthon
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "Library soname, plat dir and ossaudiodev as on FreeBSD"
 target @any
 
-mk set BROKEN "needs porting"
+# dragonfly/patch-configure.ac: soname libtauthon2.8.so.1, as on FreeBSD.
+# ossaudiodev builds here as well.
+text replace-once file files/patch-setup.py \
+     from "(\"linux\", \"freebsd\", \"gnukfreebsd\")" \
+     to   "(\"linux\", \"freebsd\", \"dragonfly\", \"gnukfreebsd\")"
+# The platform directory is plat-dragonfly<major>; OSVERSION is FreeBSD's here.
+text replace-once file Makefile from "OSMAJOR=${OSVERSION:" to "OSMAJOR=${DFLYVERSION:"
+text replace-once file pkg-plist from "plat-freebsd%%OSMAJOR%%/IN.py\n" to "plat-dragonfly%%OSMAJOR%%/IN.py\n"
+text replace-once file pkg-plist from "plat-freebsd%%OSMAJOR%%/IN.pyc\n" to "plat-dragonfly%%OSMAJOR%%/IN.pyc\n"
+text replace-once file pkg-plist from "plat-freebsd%%OSMAJOR%%/IN.pyo\n" to "plat-dragonfly%%OSMAJOR%%/IN.pyo\n"
+text replace-once file pkg-plist from "plat-freebsd%%OSMAJOR%%/regen\n" to "plat-dragonfly%%OSMAJOR%%/regen\n"
