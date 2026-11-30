@@ -1,0 +1,4 @@
+port deskutils/easystroke
+type port
+reason "Stroke::save is never instantiated for text_oarchive with gcc 12"
+target @any
