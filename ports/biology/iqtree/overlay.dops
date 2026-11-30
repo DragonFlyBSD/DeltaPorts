@@ -1,0 +1,4 @@
+port biology/iqtree
+type port
+reason "Don't link the bundled Linux libomp.a; DragonFly takes the FreeBSD path"
+target @any
