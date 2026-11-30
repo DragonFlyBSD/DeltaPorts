@@ -1,6 +1,9 @@
 port www/tclhttpd
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "-Wformat=0 for gcc: -Wall -Werror and httpdate.c's sprintf trip -Wformat-overflow"
 target @any
 
-mk add CFLAGS "-Wformat=0"
+# mk add CFLAGS would land in FreeBSD's clang-only CFLAGS line.
+mk block set condition "1" <<'MK'
+CFLAGS+=	-Wformat=0
+MK
