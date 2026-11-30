@@ -1,0 +1,7 @@
+port x11/hyprshutdown
+type port
+reason "GCC 14 for hyprutils' C++23 headers; DragonFly kinfo_proc fields, <cstring>"
+target @any
+
+# mk set and mk block set both land in the .if block after bsd.port.mk.
+text line-insert-after file Makefile anchor "USES=\t\tcmake compiler pkgconfig xorg" line "USE_GCC_VERSION=\t14"
