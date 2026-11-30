@@ -1,6 +1,6 @@
 port multimedia/moonshine
 type port
-reason "opt into cargo:extra for the rustix/notify DragonFly patches"
+reason "opt into cargo:extra for the rustix/notify/socket-pktinfo/if-addrs DragonFly patches; smithay: no eventfd, rand 0.10 RngExt; FreeBSD's OSS audio path, u32 dev_t (dragonfly/)"
 target @any
 
 mk eval USES "${USES:S/cargo/cargo:extra/}"
