@@ -1,0 +1,4 @@
+port x11-wm/compiz-plugins-unsupported
+type port
+reason "atlantis' BoidsAngle uses time() where it means the fish's type"
+target @any
