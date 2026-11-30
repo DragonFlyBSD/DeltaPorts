@@ -1,0 +1,7 @@
+port converters/osm2pgrouting
+type port
+reason "libpqxx's headers need a gcc with <format>"
+target @any
+
+# libpqxx's headers use <format>, which needs gcc 13 or later.
+mk set USE_GCC_VERSION "14"
