@@ -1,7 +1,10 @@
 port devel/qbs
 type port
-reason "DragonFly: read kinfo_proc's kp_pid/kp_comm in processNameByPid (dragonfly/@<line>)"
+reason "DragonFly: kinfo_proc fields in processNameByPid; Qt modules for dragonfly-* mkspecs (dragonfly/@<line>)"
 
 # The HTML docs need qdoc, which devel/qt6-tools does not build here.
 target @any
 mk add OPTIONS_EXCLUDE "DOCS"
+# The Qt module provider found no target platform for Qt's dragonfly-g++
+# spec, so no Qt modules (graphics/tiled).
+mk bump PORTREVISION
