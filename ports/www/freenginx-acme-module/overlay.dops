@@ -1,6 +1,6 @@
 port www/freenginx-acme-module
 type port
-reason "DragonFly: set LIBCLANG_PATH for bindgen"
+reason "DragonFly: set LIBCLANG_PATH for bindgen; freenginx 1.30.3 checksum missing from distinfo"
 
 # nginx-sys and openssl-sys (bindgen feature) run bindgen, and clang-sys only
 # searches its built-in libclang directories on Linux and FreeBSD; on
@@ -8,3 +8,12 @@ reason "DragonFly: set LIBCLANG_PATH for bindgen"
 target @2026Q4,@main
 
 mk add CARGO_ENV "LIBCLANG_PATH=${LLVM_PREFIX}/lib"
+
+# version.mk went to 1.30.3 without this distinfo (www/freenginx's checksum).
+text line-insert-after file distinfo \
+     anchor "SIZE (freenginx-1.30.2.tar.gz) = 1253050" \
+     line   "SHA256 (freenginx-1.30.3.tar.gz) = 8fa1008c132b6669f3609465afdcd37bc6eda39228d9f0965784770f230d3a6a"
+
+text line-insert-after file distinfo \
+     anchor "SHA256 (freenginx-1.30.3.tar.gz) = 8fa1008c132b6669f3609465afdcd37bc6eda39228d9f0965784770f230d3a6a" \
+     line   "SIZE (freenginx-1.30.3.tar.gz) = 1253828"
