@@ -1,0 +1,10 @@
+port x11/quickshell
+type port
+reason "No jemalloc, memfd_create or CLOCK_BOOTTIME here; OpenPAM as on FreeBSD; gcc wants flock fields in order; Ninja"
+target @any
+
+mk add CMAKE_OFF "USE_JEMALLOC"
+
+# The Makefile generator finds no rule for sources generated in another
+# directory (src/dbus/dbus_objectmanager.cpp).
+mk add USES "ninja"
