@@ -1,6 +1,6 @@
 port graphics/aseprite
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "no ninja; skia124 compiler; major/minor macros (dragonfly/)"
 target @any
 
 mk eval USES "${USES:Nninja}"
