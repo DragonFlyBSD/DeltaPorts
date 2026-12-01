@@ -1,7 +1,16 @@
 port astro/phd2
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "gmake, localbase; open-source cameras only; DragonFly in the sources' __FreeBSD__ tests"
 target @any
 
 mk eval USES "${USES:Nninja} gmake localbase:ldflags"
-mk add CMAKE_ARGS "-DOPENSOURCE_ONLY:BOOL=YES"
+# FreeBSD sets OPENSOURCE_ONLY only off amd64; on amd64 (x86_64 here) the
+# cmake skips the Linux camera SDKs for FreeBSD by name only.
+text line-insert-after file Makefile anchor "WX_COMPS=\twx" line "CMAKE_ARGS+=\t-DOPENSOURCE_ONLY:BOOL=YES"
+
+# The sources test __FreeBSD__ only (USES=alias defined it, dp-r65).
+mk target set dfly-patch <<'MK'
+	${GREP} -rl --include='*.c' --include='*.cpp' --include='*.h' __FreeBSD__ \
+		${WRKSRC}/cameras ${WRKSRC}/src | ${XARGS} ${REINPLACE_CMD} -E \
+		-e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g'
+MK
