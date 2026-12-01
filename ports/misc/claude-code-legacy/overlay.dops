@@ -1,0 +1,6 @@
+port misc/claude-code-legacy
+type port
+reason "node's x64 for ARCH x86_64 in JS_ARCH (plist), as Uses/electron.mk does"
+target @any
+
+text replace-once file Makefile from "JS_ARCH=\t${ARCH:S/amd64/x64/:" to "JS_ARCH=\t${ARCH:S/amd64/x64/:S/x86_64/x64/:"
