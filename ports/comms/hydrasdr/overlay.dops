@@ -1,0 +1,11 @@
+port comms/hydrasdr
+type port
+reason "no <malloc.h> or memalign() on DragonFly: stdlib.h and aligned_alloc()"
+target @any
+
+# aligned_alloc() wants the size rounded up to the alignment (16 here).
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's|<malloc.h>|<stdlib.h>|' \
+		-e 's|memalign(alignment, size)|aligned_alloc(alignment, ((size) + (alignment) - 1) / (alignment) * (alignment))|' \
+		${WRKSRC}/libhydrasdr/src/iqconverter_float.c ${WRKSRC}/libhydrasdr/src/iqconverter_int16.c
+MK
