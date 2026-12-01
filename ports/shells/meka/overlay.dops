@@ -1,6 +1,7 @@
 port shells/meka
 type port
-reason "opt into cargo:extra for the rustix DragonFly patch"
+reason "cargo:extra for the rustix DragonFly patch; FreeBSD's sh -c command builder on DragonFly too"
 target @any
 
 mk eval USES "${USES:S/cargo/cargo:extra/}"
+text replace-once file files/patch-src_tools_shell.rs from "#[cfg(target_os = \"freebsd\")]" to "#[cfg(any(target_os = \"freebsd\", target_os = \"dragonfly\"))]"
