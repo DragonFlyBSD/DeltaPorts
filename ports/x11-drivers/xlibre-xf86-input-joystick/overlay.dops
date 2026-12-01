@@ -1,0 +1,4 @@
+port x11-drivers/xlibre-xf86-input-joystick
+type port
+reason "usbhid backend with DragonFly's USB headers in bus/u4b (dragonfly/)"
+target @any
