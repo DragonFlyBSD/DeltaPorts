@@ -1,0 +1,10 @@
+port graphics/zeno
+type port
+reason "FreeBSD links libomp for its lld (gcc's OpenMP is libgomp); DragonFly in FreeBSD's __linux__ additions (no Windows updater)"
+target @any
+
+mk remove LDFLAGS "-lomp"
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/ui/zenoedit/zenomainwindow.cpp ${WRKSRC}/ui/zenoedit/updaterequest/zsnetthread.cpp
+MK
