@@ -1,0 +1,6 @@
+port textproc/caps-log
+type port
+reason "std::ranges::contains (C++23) needs libstdc++ 13+; base gcc 12 lacks it"
+target @any
+
+mk set USE_GCC_VERSION "14"
