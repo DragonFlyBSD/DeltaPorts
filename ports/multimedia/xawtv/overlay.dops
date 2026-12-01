@@ -1,9 +1,13 @@
 port multimedia/xawtv
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "BSD in configure; DragonFly in the sources' __FreeBSD__ tests; ftp.c (dragonfly/)"
 target @any
 
+# devices.c and scantv.c test __FreeBSD__ only (USES=alias defined it, dp-r65).
 mk target set dfly-patch <<'MK1'
 	${REINPLACE_CMD} -e 's@\(OpenBSD | FreeBSD | NetBSD\))@\1 | DragonFly)@g'	\
 		${WRKSRC}/configure
+	${REINPLACE_CMD} -E -e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		-e 's/^#([[:space:]]*)ifdef[[:space:]]+__FreeBSD__/#\1if defined(__FreeBSD__) || defined(__DragonFly__)/' \
+		${WRKSRC}/libng/devices.c ${WRKSRC}/console/scantv.c
 MK1
