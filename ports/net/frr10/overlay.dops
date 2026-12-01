@@ -1,0 +1,18 @@
+port net/frr10
+type port
+reason "clippy needs libelf, which DragonFly base lacks; *_FOREACH_SAFE names (dragonfly/); ip_mroute.h path for pimd"
+target @any
+
+mk block set condition "!defined(PYTHONTOOLS)" <<'MK'
+LIB_DEPENDS+=	libelf.so:devel/libelf
+CFLAGS+=	-I${LOCALBASE}/include/libelf
+CPPFLAGS+=	-I${WRKDIR}/dfly-include
+MK
+
+# pimd wants <netinet/ip_mroute.h> (CPPFLAGS above); DragonFly has it as
+# net/ip_mroute/ip_mroute.h, whose struct vif needs net/route.h first.
+mk target set dfly-patch <<'MK'
+	${MKDIR} ${WRKDIR}/dfly-include/netinet
+	${PRINTF} '#include <sys/types.h>\n#include <sys/socket.h>\n#include <net/route.h>\n#include <net/ip_mroute/ip_mroute.h>\n' \
+		> ${WRKDIR}/dfly-include/netinet/ip_mroute.h
+MK
