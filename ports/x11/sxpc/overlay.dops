@@ -1,5 +1,10 @@
 port x11/sxpc
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "DragonFly in the sources' __FreeBSD__ tests"
 target @any
 
+# The sources test __FreeBSD__ only (USES=alias defined it, dp-r65).
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E -e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/sxpc.c
+MK
