@@ -1,9 +1,12 @@
 port mail/qpopper
 type port
-reason "add CFLAGS, remove -lmd from LIBS, remove stale files, materialize dragonfly patches"
+reason "no SSLv2 (FreeBSD adds -DOPENSSL_NO_SSL2 for FreeBSD only), remove -lmd from LIBS, remove stale files"
 target @any
 
-mk add CFLAGS -DOPENSSL_NO_SSL2
+# FreeBSD sets this under OPSYS == FreeBSD; mk add sees the token and skips it.
+mk block set condition "${OPSYS} == DragonFly" <<'MK'
+CFLAGS+=	-DOPENSSL_NO_SSL2
+MK
 patch apply diffs/Makefile.diff
 file remove files/patch-popper__hmac.c on-missing noop
 file remove files/patch-popper__scram.c on-missing noop
