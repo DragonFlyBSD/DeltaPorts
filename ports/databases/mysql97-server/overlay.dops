@@ -1,7 +1,17 @@
 port databases/mysql97-server
 type port
-reason "DragonFly: C++20 needs GCC_DEFAULT (server and mysql97-client); pkg-config for libfido2, the BSD DNS SRV path and the bundled abseil's FreeBSD branches (dragonfly/)"
+reason "C++20 needs GCC_DEFAULT (server and mysql97-client); FreeBSD's paths for DragonFly as in mysql84: pkg-config, DNS SRV, abseil, router netif, thread affinity (lwp_setaffinity), large pages, mysys vCPU count (sched_getaffinity) (dragonfly/); F_GETPATH in router's file_handle; const strstr() result in mysql_rest_service"
 
 # compiler:c++20-lang resolves to base gcc 8.3, which rejects -std=c++20,
 # so CMake's compiler check fails for mysql97-client, a slave of this port.
 mk set USE_GCC_VERSION "${GCC_DEFAULT}"
+
+# router's file_handle::current_path() has no DragonFly case (#error); take
+# macOS's fcntl(F_GETPATH) branch. Our C strstr() returns char *, which
+# std::distance() won't mix with const char *.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^#elif defined(__APPLE__)$$/#elif defined(__APPLE__) || defined(__DragonFly__)/' \
+		${WRKSRC}/router/src/harness/src/stdx/io/file_handle.cc
+	${REINPLACE_CMD} -e 's/^  auto ptr = strstr(value, search_for);$$/  const char *ptr = strstr(value, search_for);/' \
+		${WRKSRC}/router/src/mysql_rest_service/include/helper/string/contains.h
+MK
