@@ -1,8 +1,11 @@
 port x11/wezterm
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "rustix source-membership sockopts FreeBSD-only; lua-src knows no dragonfly target; nix 0.29 RLIMIT_NPROC and dns-lookup EAI_NODATA (dragonfly/)"
 
 # dragonfly/@<line>/patch-cargo-crates_rustix-<ver>_src_*sockopt.rs: libc 0.2.189
 # (2026Q4 on) defines IP_ADD_SOURCE_MEMBERSHIP and ip_mreq_source for FreeBSD
 # only (DragonFly has neither); limit rustix's source-membership setters to
-# freebsd, as rustix 1.1.5 does.
+# freebsd, as rustix 1.1.5 does. lua-src 547 matches *bsd targets only: add
+# dragonfly (same LUA_USE_LINUX build). nix 0.29 has RLIMIT_NPROC for freebsd
+# only; DragonFly and libc have it too. dns-lookup matches EAI_NODATA, which
+# libc lacks for dragonfly (as for freebsd).
