@@ -1,0 +1,6 @@
+port net-p2p/clboss
+type port
+reason "libunwind.h is in LOCALBASE here, not base: the bundled bitcoin-ripemd160 configure gets no libunwind cflags"
+target @any
+
+mk add USES "localbase"
