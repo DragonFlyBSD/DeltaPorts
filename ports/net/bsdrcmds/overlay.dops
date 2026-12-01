@@ -1,6 +1,7 @@
 port net/bsdrcmds
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "no libblocklist here; MK_WERROR is NO_WERROR in DragonFly's bsd.sys.mk"
 target @any
 
-mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NLIBBLACKLIST}"
+mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NLIBBLOCKLIST}"
+mk add MAKE_ENV "NO_WERROR=yes"
