@@ -1,8 +1,14 @@
 port security/gvmd
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "no doxygen; take FreeBSD's no-libbsd path and other FreeBSD cases (dragonfly/)"
 target @any
 
 mk eval BUILD_DEPENDS "${BUILD_DEPENDS:Ndoxygen*}"
 mk eval RUN_DEPENDS "${RUN_DEPENDS:Ndoxygen*}"
 mk add PLIST_FILES "\"@dir /var/lib\""
+
+# FreeBSD's gvmd.c patch: sockaddr lengths, no libbsd setproctitle_init.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/src/gvmd.c
+MK
