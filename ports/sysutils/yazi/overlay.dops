@@ -1,6 +1,6 @@
 port sysutils/yazi
 type port
-reason "opt into cargo:extra for the libc MNT_WAIT patch (trash crate)"
+reason "cargo:extra for the libc MNT_WAIT patch (trash crate); casefold as on NetBSD, F_GETPATH for the fd path (dragonfly/)"
 target @any
 
 mk eval USES "${USES:S/cargo/cargo:extra/}"
