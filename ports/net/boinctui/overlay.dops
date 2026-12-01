@@ -1,0 +1,18 @@
+port net/boinctui
+type port
+reason "ncurses from ports, whose form/panel/menu libraries have no w suffix (DragonFly's base keeps them private); no malloc.h here"
+target @any
+
+text replace-once file Makefile \
+     from "USES=\t\tautoreconf gmake localbase ncurses" \
+     to   "USES=\t\tautoreconf gmake localbase ncurses:port"
+# malloc.h is only for mallinfo() under DEBUG.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/AC_CHECK_LIB(formw,/AC_CHECK_LIB(form,/' \
+		-e 's/AC_CHECK_LIB(panelw,/AC_CHECK_LIB(panel,/' \
+		-e 's/AC_CHECK_LIB(menuw,/AC_CHECK_LIB(menu,/' \
+		-e 's/locale\.h malloc\.h /locale.h /' \
+		${WRKSRC}/configure.in
+	${REINPLACE_CMD} -e 's/^#include <malloc\.h>$$/#include <stdlib.h>/' \
+		${WRKSRC}/src/tui-main.cpp
+MK
