@@ -1,0 +1,6 @@
+port security/agave
+type port
+reason "solana-sbpf reads errno per OS and has no dragonfly case; quinn-udp without recvmmsg and IP_RECVTOS (libc lacks them for dragonfly); vendored OpenSSL without the devcrypto engine (dragonfly/); cargo:extra for hidapi, atomic-wait, sys-info and sysctl"
+target @any
+
+mk eval USES "${USES:S/cargo/cargo:extra/}"
