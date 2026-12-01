@@ -1,0 +1,8 @@
+port net/rdist7
+type port
+reason "no <malloc.h> on DragonFly; stdlib.h has what it declares"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${GREP} -rl --include='*.[ch]' '<malloc.h>' ${WRKSRC} | ${XARGS} ${REINPLACE_CMD} -e 's|<malloc.h>|<stdlib.h>|'
+MK
