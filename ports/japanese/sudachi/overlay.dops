@@ -1,0 +1,4 @@
+port japanese/sudachi
+type port
+reason "plugin DSOs named lib*.so as on FreeBSD (dragonfly/)"
+target @any
