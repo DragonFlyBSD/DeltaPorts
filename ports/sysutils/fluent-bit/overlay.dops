@@ -1,9 +1,25 @@
 port sysutils/fluent-bit
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "luajit's getentropy check; WAMR has no dragonfly platform, its POSIX-based freebsd one fits; DragonFly in bundled librdkafka's __FreeBSD__ tests; no peer pid, in_tail path via F_GETPATH; endian, crc32 and liana (dragonfly/)"
 target @any
 
+# WAMR picks core/shared/platform/<host system>; there is no dragonfly one.
+# Bundled librdkafka takes <sys/socket.h>, <sys/endian.h> and no <alloca.h>
+# under __FreeBSD__ (net/librdkafka gets them from -D__FreeBSD__). No
+# SO_PEERCRED/struct ucred: peer pid unavailable, as on FreeBSD and macOS.
+# in_tail finds a file's path with macOS's F_GETPATH (FreeBSD's needs
+# kinfo_getfile).
 mk target set dfly-patch <<'MK1'
+	${GREP} -rl --include='*.[ch]' __FreeBSD__ ${WRKSRC}/lib/librdkafka-*/src | ${XARGS} ${REINPLACE_CMD} -E \
+		-e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		-e 's/^#([[:space:]]*)ifdef[[:space:]]+__FreeBSD__/#\1if defined(__FreeBSD__) || defined(__DragonFly__)/'
 	${REINPLACE_CMD} -e '/#define LJ_TARGET_HAS_GETENTROPY/s@1@0@g' \
 		${WRKSRC}/lib/luajit-*/src/lj_prng.c
+	${REINPLACE_CMD} -e 's/^string (TOLOWER $${CMAKE_HOST_SYSTEM_NAME} WAMR_BUILD_PLATFORM)$$/set (WAMR_BUILD_PLATFORM "freebsd")/' \
+		${WRKSRC}/src/wasm/CMakeLists.txt
+	${REINPLACE_CMD} -e 's/^\(#if !defined(FLB_SYSTEM_MACOS) && !defined(FLB_SYSTEM_FREEBSD)\)$$/\1 \&\& !defined(__DragonFly__)/' \
+		${WRKSRC}/src/flb_network.c
+	${REINPLACE_CMD} -e 's/^#elif defined(__APPLE__)$$/#elif defined(__APPLE__) || defined(__DragonFly__)/' \
+		-e 's/^#elif __APPLE__$$/#elif defined(__APPLE__) || defined(__DragonFly__)/' \
+		${WRKSRC}/plugins/in_tail/tail_file.c
 MK1
