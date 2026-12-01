@@ -1,12 +1,15 @@
 port sysutils/symon
 type port
-reason "dfly-patch for ufs header paths, append DragonFly platform setup to post-patch"
+reason "ufs header paths and order; DragonFly platform setup (diffs/, dragonfly/)"
 target @any
 
+# DragonFly's ufs headers are in vfs/ufs; its fs.h needs dinode.h's types first.
+# No libmemstat here (sm_mbuf is the stub).
 mk target set dfly-patch <<'MK'
-	${REINPLACE_CMD} -e 's@<ufs/ufs/@<vfs/ufs/@g' \
-			 -e 's@<ufs/ffs/@<vfs/ufs/@g' \
+	${REINPLACE_CMD} -e 's@<ufs/ffs/fs.h>@<vfs/ufs/dinode.h>@' \
+			 -e 's@<ufs/ufs/dinode.h>@<vfs/ufs/fs.h>@' \
 		${WRKSRC}/platform/DragonFly/sm_df.c
+	${REINPLACE_CMD} -e 's/ -lmemstat//' ${WRKSRC}/platform/DragonFly/Makefile.inc
 MK
 
 patch apply diffs/Makefile.diff
