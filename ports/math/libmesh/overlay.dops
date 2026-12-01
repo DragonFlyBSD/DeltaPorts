@@ -1,0 +1,8 @@
+port math/libmesh
+type port
+reason "TecIO's platform case matches *bsd* only; dragonfly got no defines (int ArbParam_t)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^  \*bsd\*) :$$/  *bsd* | dragonfly*) :/' ${WRKSRC}/configure
+MK
