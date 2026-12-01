@@ -1,0 +1,12 @@
+port devel/bustle
+type port
+reason "gettext-sys takes system gettext on freebsd only; pass cargo.mk's GETTEXT_* to the meson-run cargo"
+target @any
+
+# Otherwise gettext-sys builds its bundled gettext, whose tarball the
+# release's vendor/ does not ship.
+mk block set condition "1" <<'MK'
+MAKE_ENV+=	GETTEXT_BIN_DIR=${LOCALBASE}/bin \
+		GETTEXT_INCLUDE_DIR=${LOCALBASE}/include \
+		GETTEXT_LIB_DIR=${LOCALBASE}/lib
+MK
