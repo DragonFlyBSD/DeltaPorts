@@ -1,0 +1,13 @@
+port textproc/redisearch2
+type port
+reason "DragonFly in the __FreeBSD__ tests of src/ and thpool (rwlock kind, CLOCK_MONOTONIC_RAW); no AVX-512 kernels"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${GREP} -rl __FreeBSD__ ${WRKSRC}/src ${WRKSRC}/deps/thpool | ${XARGS} ${REINPLACE_CMD} -E \
+		-e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g'
+MK
+
+# No AVX-512 state in DragonFly's XCR0, and base as(1) cannot assemble FP16:
+# skip VectorSimilarity's AVX-512 kernels (AVX2 stays).
+mk add CMAKE_OFF "CXX_AVX512F CXX_AVX512VL CXX_AVX512BF16 CXX_AVX512BW CXX_AVX512VBMI2 CXX_AVX512FP16"
