@@ -1,0 +1,10 @@
+port filesystems/unionfs
+type port
+reason "DragonFly in usyslog.c's __FreeBSD__ test (no malloc.h here)"
+target @any
+
+# usyslog.c tests __FreeBSD__ only (USES=alias defined it, dp-r65).
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E -e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/src/usyslog.c
+MK
