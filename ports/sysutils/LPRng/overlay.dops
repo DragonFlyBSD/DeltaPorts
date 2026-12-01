@@ -1,6 +1,6 @@
 port sysutils/LPRng
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "FreeBSD's rc script; setproctitle from libc (dragonfly/)"
 target @any
 
 mk target set dfly-patch <<'MK1'
