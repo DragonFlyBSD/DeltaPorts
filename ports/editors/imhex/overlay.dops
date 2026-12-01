@@ -1,7 +1,13 @@
 port editors/imhex
 type port
-reason "gcc 14 and libstdc++: no libc++ experimental flag"
+reason "gcc 14 and libstdc++: no libc++ experimental flag; DragonFly takes FreeBSD's BSD paths (OS_FREEBSD, patterns dir); major/minor macros, diskslice.h (dragonfly/)"
 target @any
 
 mk set USE_GCC_VERSION "14"
 mk remove CXXFLAGS "-fexperimental-library"
+# OS_FREEBSD (set by build_helpers.cmake) is imhex's "BSD, not Linux" switch;
+# FreeBSD's cmake patch also keys the patterns install dir on it.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/BSD AND BSD STREQUAL "FreeBSD"/BSD AND (BSD STREQUAL "FreeBSD" OR BSD STREQUAL "DragonFlyBSD")/' \
+		${WRKSRC}/cmake/build_helpers.cmake
+MK
