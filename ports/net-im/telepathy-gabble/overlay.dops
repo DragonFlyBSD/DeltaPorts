@@ -1,0 +1,11 @@
+port net-im/telepathy-gabble
+type port
+reason "FreeBSD's SCM_CREDS credentials passing on DragonFly"
+target @any
+
+# gibber tests __FreeBSD__ only (USES=alias defined it, dp-r65); the
+# fallback stubs do not match their prototypes.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^#elif defined(__FreeBSD__)$$/#elif defined(__FreeBSD__) || defined(__DragonFly__)/' \
+		${WRKSRC}/lib/gibber/gibber-unix-transport.c
+MK
