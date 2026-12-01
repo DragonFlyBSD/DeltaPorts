@@ -1,0 +1,9 @@
+port net/frr9
+type port
+reason "clippy needs libelf, which DragonFly base lacks; *_FOREACH_SAFE names (dragonfly/)"
+target @any
+
+mk block set condition "!defined(PYTHONTOOLS)" <<'MK'
+LIB_DEPENDS+=	libelf.so:devel/libelf
+CFLAGS+=	-I${LOCALBASE}/include/libelf
+MK
