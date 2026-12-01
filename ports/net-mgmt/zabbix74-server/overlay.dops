@@ -1,0 +1,10 @@
+port net-mgmt/zabbix74-server
+type port
+reason "DragonFly as a freebsd host; its kinfo_proc and mount flags in the freebsd sysinfo code (dragonfly/)"
+target @any
+
+# The Makefile builds the freebsd sysinfo directory (MAKE_ARGS ARCH=freebsd);
+# make configure agree. zabbix74-agent, -proxy and -java use this dragonfly/ too.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^freebsd\*)$$/freebsd*|dragonfly*)/' ${WRKSRC}/configure
+MK
