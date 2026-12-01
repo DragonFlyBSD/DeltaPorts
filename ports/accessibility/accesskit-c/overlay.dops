@@ -1,0 +1,7 @@
+port accessibility/accesskit-c
+type port
+reason "makedef.py needs an nm with -U/-j (llvm-nm, FreeBSD's /usr/bin/nm); base nm is binutils 2.34"
+target @any
+
+mk add BUILD_DEPENDS "${LOCALBASE}/llvm${LLVM_DEFAULT}/bin/llvm-nm:devel/llvm${LLVM_DEFAULT}"
+mk add BINARY_ALIAS "llvm-nm=${LOCALBASE}/llvm${LLVM_DEFAULT}/bin/llvm-nm"
