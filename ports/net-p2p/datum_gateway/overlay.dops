@@ -1,0 +1,6 @@
+port net-p2p/datum_gateway
+type port
+reason "CMake's argp_parse check links without LOCALBASE/lib"
+target @any
+
+mk add USES "localbase:ldflags"
