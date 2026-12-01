@@ -1,6 +1,6 @@
 port net/guacamole-server
 type port
-reason "strip PULSEAUDIO option, add dfly-patch to remove -Werror from Makefile.am files"
+reason "strip PULSEAUDIO option, remove -Werror from Makefile.am files; drop clang's -Wno-error=newline-eof; unused timer_create check"
 target @any
 
 mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NPULSEAUDIO}"
@@ -9,3 +9,10 @@ mk target set dfly-patch <<'MK'
 		${GREP} -rl "\-Werror " | ${XARGS} \
 		${REINPLACE_CMD} -e 's/-Werror //g'
 MK
+
+# gcc rejects -Wno-error= for a warning it does not have, so configure's
+# first test program failed ("C compiler cannot create executables").
+text line-remove file Makefile exact "CFLAGS+=\t-Wno-error=newline-eof"
+
+# configure insists on timer_create (no POSIX timers here); nothing calls it.
+mk add CONFIGURE_ENV "ac_cv_func_timer_create=yes"
