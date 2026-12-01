@@ -1,6 +1,9 @@
 port science/sparta
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "serial build by default; no <malloc.h> on DragonFly (stdlib.h declares malloc_usable_size)"
 target @any
 
 mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NMPI} SERIAL"
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's|<malloc.h>|<stdlib.h>|' ${WRKSRC}/memory.cpp
+MK
