@@ -1,0 +1,9 @@
+port multimedia/jellyfin-desktop
+type port
+reason "DragonFly in the Q_OS_FREEBSD tests (Qt6 has Q_OS_DRAGONFLY): SignalManager, platform type"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${GREP} -rl Q_OS_FREEBSD ${WRKSRC}/src | ${XARGS} ${REINPLACE_CMD} -E \
+		-e 's/defined\(Q_OS_FREEBSD\)/(defined(Q_OS_FREEBSD) || defined(__DragonFly__))/g'
+MK
