@@ -1,10 +1,13 @@
 port net-mgmt/kismet
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "ncurses; FreeBSD's OpenSSL 1.1 HMAC patch, which it applies under OPSYS == FreeBSD only"
 target @any
 
 mk add USES "ncurses"
-mk add EXTRA_PATCHES "${FILESDIR}/extra-patch-restricted-plugin-ptw_aircrack-crypto.cc"
+# mk add sees the token in FreeBSD's OPSYS block and skips it.
+mk block set condition "${OPSYS} == DragonFly" <<'MK'
+EXTRA_PATCHES+=	${FILESDIR}/extra-patch-restricted-plugin-ptw_aircrack-crypto.cc
+MK
 mk target set dfly-patch <<'MK1'
 	${REINPLACE_CMD} -e 's/freebsd\*/freebsd*|dragonfly*/g' \
 		${WRKSRC}/configure
