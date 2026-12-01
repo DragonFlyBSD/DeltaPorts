@@ -1,0 +1,11 @@
+port graphics/openusd
+type port
+reason "FreeBSD's patches key everything on ARCH_OS_FREEBSD, set for __FreeBSD__ only; no <malloc.h>, KERN_PROC_FILEDESC or CACHE_LINE_SIZE (dragonfly/)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^#elif defined(__FreeBSD__)$$/#elif defined(__FreeBSD__) || defined(__DragonFly__)/' \
+		${WRKSRC}/pxr/base/arch/defines.h
+	${REINPLACE_CMD} -e 's|<malloc.h>|<stdlib.h>|' \
+		${WRKSRC}/pxr/base/arch/align.cpp ${WRKSRC}/pxr/base/arch/mallocHook.cpp
+MK
