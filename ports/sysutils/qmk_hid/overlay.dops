@@ -1,0 +1,6 @@
+port sysutils/qmk_hid
+type port
+reason "opt into cargo:extra for the hidapi 2.3.3 DragonFly patch (FreeBSD's hidapi backend)"
+target @any
+
+mk set USES "cargo:extra"
