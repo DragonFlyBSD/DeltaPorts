@@ -1,0 +1,9 @@
+port x11-fm/xfe
+type port
+reason "pkg_format and OTHER_PKG are set for __FreeBSD__ only"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/src/main.cpp ${WRKSRC}/src/xfedefs.h
+MK
