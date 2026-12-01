@@ -1,0 +1,9 @@
+port net/mcast-bridge
+type port
+reason "kqueue and sockaddr_dl are picked by __FreeBSD__ only"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/config.c ${WRKSRC}/evm.c
+MK
