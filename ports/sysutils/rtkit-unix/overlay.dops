@@ -1,0 +1,4 @@
+port sysutils/rtkit-unix
+type port
+reason "no DragonFly OSDep: a port of the FreeBSD one (kinfo_proc kp_*, lwp_kill, lwp_rtprio) plus cmake/dragonfly.cmake; <memory> for libstdc++ (dragonfly/)"
+target @any
