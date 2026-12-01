@@ -1,10 +1,13 @@
 port lang/sagittarius-scheme
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "OpenSSL from ports, as FreeBSD sets for itself only; dragonfly plist"
 target @any
 
 mk add USES "ssl"
-mk add CFLAGS "-I${OPENSSLINC}"
+# mk add sees the token in FreeBSD's OPSYS block and skips it.
+mk block set condition "${OPSYS} == DragonFly" <<'MK'
+CFLAGS+=	-I${OPENSSLINC}
+MK
 mk add LDFLAGS "-L${OPENSSLLIB}"
 mk set DFLY_PLIST "${WRKSRC}/pkg-plist"
 mk set PLIST "${DFLY_PLIST}"
