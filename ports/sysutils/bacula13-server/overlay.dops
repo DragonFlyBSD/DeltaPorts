@@ -1,4 +1,4 @@
 port sysutils/bacula13-server
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "BSD statfs-based fstype code in findlib; locale.h before the no-NLS setlocale macro (dragonfly/)"
 target @any
