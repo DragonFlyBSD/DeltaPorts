@@ -1,7 +1,48 @@
 port emulators/rpcs3
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "BROKEN: links llvm (libc++) and Qt6/abseil (libstdc++); lld for the LTO link; bundled glslang and pugixml with libc++, as llvm; DragonFly in a few __FreeBSD__ tests (thread id, MAC address); cubeb_jack without _POSIX_SOURCE, as on FreeBSD; diskslice.h, millisecond kqueue timer (dragonfly/)"
 target @any
 
-mk eval CXXFLAGS "${CXXFLAGS:N*macro-redefined}"
-mk set USE_CLANG_FALLBACK "default"
+# rpcs3 uses llvm's C++ API (libc++ here) and Qt6 and abseil, which are
+# built with libstdc++: the link fails on their std:: symbols. The rest also
+# needs libusb_has_capability() in base libusb.
+mk set BROKEN "llvm is built with libc++, Qt6 and abseil with libstdc++"
+
+# The LTO option compiles to LLVM bitcode, but the final link has no -flto,
+# so clang gives gold no LLVMgold plugin; link with llvm's lld as on FreeBSD.
+mk block set condition "1" <<'MK'
+LDFLAGS+=	-fuse-ld=lld
+MK
+
+# Our llvm, whose C++ API rpcs3 uses, is built with libc++; graphics/glslang
+# and textproc/pugixml are built with libstdc++, so their symbols don't link.
+# Build rpcs3's own submodule copies instead.
+mk add GH_TUPLE "KhronosGroup:glslang:f0bd0257c308:glslang/3rdparty/glslang/glslang"
+mk add GH_TUPLE "zeux:pugixml:c8033ce9d039:pugixml/3rdparty/pugixml"
+mk add CMAKE_OFF "USE_SYSTEM_GLSLANG"
+mk add CMAKE_OFF "USE_SYSTEM_PUGIXML"
+mk remove BUILD_DEPENDS "glslang>0:graphics/glslang"
+mk remove LIB_DEPENDS "libpugixml.so:textproc/pugixml"
+text line-insert-after file distinfo \
+     anchor "SIZE (xioTechnologies-Fusion-v1.3.3_GH0.tar.gz) = 451522" \
+     line   "SHA256 (KhronosGroup-glslang-f0bd0257c308_GH0.tar.gz) = c27708fb6e4b9acb47c5db9ac8510c31fa19d10a15fb04c7b5f56f57aa4a60d5"
+text line-insert-after file distinfo \
+     anchor "SHA256 (KhronosGroup-glslang-f0bd0257c308_GH0.tar.gz) = c27708fb6e4b9acb47c5db9ac8510c31fa19d10a15fb04c7b5f56f57aa4a60d5" \
+     line   "SIZE (KhronosGroup-glslang-f0bd0257c308_GH0.tar.gz) = 4295482"
+text line-insert-after file distinfo \
+     anchor "SIZE (KhronosGroup-glslang-f0bd0257c308_GH0.tar.gz) = 4295482" \
+     line   "SHA256 (zeux-pugixml-c8033ce9d039_GH0.tar.gz) = 98fcba36b95852d6e8ea0607b0ccd60ccd2e224177a2bb51e8852bb029f25b7e"
+text line-insert-after file distinfo \
+     anchor "SHA256 (zeux-pugixml-c8033ce9d039_GH0.tar.gz) = 98fcba36b95852d6e8ea0607b0ccd60ccd2e224177a2bb51e8852bb029f25b7e" \
+     line   "SIZE (zeux-pugixml-c8033ce9d039_GH0.tar.gz) = 588649"
+
+# cubeb_jack.cpp's _POSIX_SOURCE hides nanosleep and FP_NAN from libc++.
+# Thread ids from pthread_getthreadid_np(), MAC address via getifaddrs().
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^#if !defined(__FreeBSD__) \&\& !defined(__NetBSD__)$$/& \&\& !defined(__DragonFly__)/' \
+		${WRKSRC}/3rdparty/cubeb/cubeb/src/cubeb_jack.cpp
+	${REINPLACE_CMD} -E 's/^([[:space:]]*#elif defined\(__FreeBSD__\))$$/\1 || defined(__DragonFly__)/' \
+		${WRKSRC}/rpcs3/util/atomic.cpp ${WRKSRC}/Utilities/Thread.cpp
+	${REINPLACE_CMD} -e 's/^#if defined(__FreeBSD__) || defined(__APPLE__)$$/#if defined(__FreeBSD__) || defined(__DragonFly__) || defined(__APPLE__)/' \
+		${WRKSRC}/rpcs3/Emu/NP/np_handler.cpp
+MK
