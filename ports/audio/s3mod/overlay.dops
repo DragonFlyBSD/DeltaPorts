@@ -1,0 +1,10 @@
+port audio/s3mod
+type port
+reason "FreeBSD's patches use __FreeBSD__ for the OSS driver, which USES=alias defined here"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${GREP} -rl --include='*.[ch]' __FreeBSD__ ${WRKSRC} | ${XARGS} ${REINPLACE_CMD} -E \
+		-e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		-e 's/^#([[:space:]]*)ifdef[[:space:]]+__FreeBSD__/#\1if defined(__FreeBSD__) || defined(__DragonFly__)/'
+MK
