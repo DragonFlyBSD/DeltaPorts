@@ -1,0 +1,10 @@
+port multimedia/avidemux-plugins
+type port
+reason "FreeBSD's OSS device code on DragonFly"
+target @any
+
+# ADM_deviceoss.cpp tests __FreeBSD__ only (USES=alias defined it, dp-r65).
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E -e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/avidemux_plugins/ADM_audioDevices/Oss/ADM_deviceoss.cpp
+MK
