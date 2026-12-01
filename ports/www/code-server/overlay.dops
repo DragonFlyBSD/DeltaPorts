@@ -1,0 +1,27 @@
+port www/code-server
+type port
+reason "node-pty picks termios.h and libutil.h by __FreeBSD__ only; npm's freebsd-x64 esbuild and tsgo cannot run here; FreeBSD's build target"
+target @any
+
+# node22 reports itself as freebsd, so the build picks npm's freebsd-x64
+# binaries: devel/esbuild (0.28.1, the extensions' version; build/ gets their
+# esbuild package to match) and lang/typescript-go's tsc replace them, as in
+# editors/vscode. ci/lib.sh builds its target from uname and the
+# environment's ARCH (dragonfly-x86_64, no such gulp task); use FreeBSD's.
+mk block set condition "1" <<'MK'
+BUILD_DEPENDS+=	esbuild:devel/esbuild \
+		tsc:lang/typescript-go
+MAKE_ENV+=	ESBUILD_BINARY_PATH=${LOCALBASE}/bin/esbuild \
+		VSCODE_TARGET=freebsd-x64
+MK
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/lib/vscode/node_modules/node-pty/src/unix/pty.cc
+	${RM} -r ${WRKSRC}/lib/vscode/build/node_modules/esbuild
+	${CP} -Rp ${WRKSRC}/lib/vscode/extensions/node_modules/esbuild ${WRKSRC}/lib/vscode/build/node_modules/esbuild
+MK
+
+mk target set pre-build <<'MK'
+	${CP} ${LOCALBASE}/bin/tsc ${WRKSRC}/lib/vscode/node_modules/@typescript/typescript-freebsd-x64/lib/tsc
+MK
