@@ -1,0 +1,9 @@
+port filesystems/s3fs
+type port
+reason "DragonFly in mknod_test.cc's __FreeBSD__ test (no sys/sysmacros.h)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E -e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/test/mknod_test.cc
+MK
