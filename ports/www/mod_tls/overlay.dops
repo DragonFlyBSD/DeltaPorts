@@ -1,0 +1,6 @@
+port www/mod_tls
+type port
+reason "configure defaults to -Werror -std=c89; with gcc, rustls.h's __STDC_VERSION__ tests and // comments fail"
+target @any
+
+mk add CONFIGURE_ARGS "--disable-werror"
