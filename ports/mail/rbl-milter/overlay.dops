@@ -1,0 +1,6 @@
+port mail/rbl-milter
+type port
+reason "libmilter's mfapi.h takes stdbool.h with gcc; the source expects its clang int bool"
+target @any
+
+mk add CFLAGS "-DSM_CONF_STDBOOL_H=0"
