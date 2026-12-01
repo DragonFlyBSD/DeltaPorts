@@ -1,0 +1,10 @@
+port x11/oscar
+type port
+reason "FreeBSD's patches test Q_OS_FREEBSD, which DPorts' Qt6 does not define here (botan config included for FreeBSD only, among others)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${GREP} -rl --include='*.cpp' --include='*.h' Q_OS_FREEBSD ${WRKSRC} | ${XARGS} ${REINPLACE_CMD} -E \
+		-e 's/defined[ ]*\(Q_OS_FREEBSD\)/(defined(Q_OS_FREEBSD) || defined(__DragonFly__))/g' \
+		-e 's/^#ifdef Q_OS_FREEBSD$$/#if defined(Q_OS_FREEBSD) || defined(__DragonFly__)/'
+MK
