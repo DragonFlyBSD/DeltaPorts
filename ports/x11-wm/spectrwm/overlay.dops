@@ -1,10 +1,16 @@
 port x11-wm/spectrwm
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "TAILQ_FOREACH_SAFE; DragonFly in __FreeBSD__ tests but the bundled tree.h (RB_NFIND); freebsd/Makefile's .sinclude <bsd.port.*.mk> finds base's /usr/dports shims"
 target @any
 
 mk add CFLAGS "-DTAILQ_FOREACH_SAFE=TAILQ_FOREACH_MUTABLE"
+# DragonFly's sys/tree.h has no RB_NFIND: keep the sys/tree.h test FreeBSD's
+# and give spectrwm.c (built in freebsd/) the bundled linux/tree.h.
+# FreeBSD has no bsd.port.pre.mk in /usr/share/mk, so .sinclude skips it there.
 mk target set dfly-patch <<'MK1'
-	${REINPLACE_CMD} -e 's@\(defined(__FreeBSD__)\)@(\1 || defined(__DragonFly__))@g' \
+	${REINPLACE_CMD} -e '/^#if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__)$$/!s@\(defined(__FreeBSD__)\)@(\1 || defined(__DragonFly__))@g' \
 		${WRKSRC}/spectrwm.c
+	${CP} ${WRKSRC}/linux/tree.h ${WRKSRC}/freebsd/tree.h
+	${REINPLACE_CMD} -e '/^\.sinclude <bsd\.port\.p[a-z]*\.mk>$$/d' \
+		${WRKSRC}/freebsd/Makefile
 MK1
