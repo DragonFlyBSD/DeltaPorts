@@ -1,6 +1,6 @@
 port deskutils/nextcloudclient
 type port
-reason "add localbase ldflags; disable WEBENGINE; add gcc; patch CMakeLists.txt; dragonfly patches"
+reason "add localbase ldflags; disable WEBENGINE; add gcc; patch CMakeLists.txt; statvfs and isBSD() under Qt6; dragonfly patches"
 target @any
 
 mk add USES "localbase:ldflags"
@@ -11,6 +11,8 @@ mk set USE_GCC_VERSION "${GCC_DEFAULT}"
 mk target set dfly-patch <<'MK'
 	${REINPLACE_CMD} -e '/find_package/s@(OpenSSL 1.1 REQUIRED )@(OpenSSL REQUIRED )@g' \
 		${WRKSRC}/CMakeLists.txt
+	${REINPLACE_CMD} -e 's/defined(Q_OS_FREEBSD) ||/defined(Q_OS_FREEBSD) || defined(__DragonFly__) ||/' \
+		${WRKSRC}/src/common/utility.cpp ${WRKSRC}/src/common/utility.h
 MK
 
 mk add CMAKE_ARGS "-DCMAKE_INSTALL_MANDIR:STRING=share/man"
