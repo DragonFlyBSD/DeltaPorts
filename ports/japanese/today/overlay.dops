@@ -1,5 +1,10 @@
 port japanese/today
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "DragonFly in cunix.h's __FreeBSD__ tests (byte order, strcasecmp)"
 target @any
 
+# FreeBSD's cunix.h patch tests __FreeBSD__ only (USES=alias defined it, dp-r65).
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E -e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/cunix.h
+MK
