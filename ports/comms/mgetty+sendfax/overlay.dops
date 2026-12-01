@@ -1,9 +1,16 @@
 port comms/mgetty+sendfax
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "DragonFly in the sources' __FreeBSD__ tests, as FreeBSD 13"
 target @any
 
 mk add CFLAGS "-D__FreeBSD_version=1300000"
+
+# The sources test __FreeBSD__ only (USES=alias defined it, dp-r65).
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E -e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/mgetty.h ${WRKSRC}/mg_utmp.h ${WRKSRC}/goodies.c \
+		${WRKSRC}/logfile.c ${WRKSRC}/utmp.c ${WRKSRC}/voice/include/voice.h
+MK
 
 # dragonfly/@<line>/patch-syslibs.h: DragonFly no longer has <malloc.h>;
 # skip it as for the other BSDs (stdlib.h is included first).
