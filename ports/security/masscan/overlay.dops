@@ -1,5 +1,4 @@
 port security/masscan
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "arpa/inet.h; default interface and gateway from the routing socket, whose addresses are long-aligned here (dragonfly/)"
 target @any
-
