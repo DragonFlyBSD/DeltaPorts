@@ -1,0 +1,7 @@
+port sysutils/mdfried
+type port
+reason "opt into cargo:extra: mupdf-sys runs gmake on the BSDs it lists, BSD make here"
+target @any
+
+mk remove USES "cargo"
+mk add USES "cargo:extra"
