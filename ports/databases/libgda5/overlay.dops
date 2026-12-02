@@ -1,10 +1,12 @@
 port databases/libgda5
 type port
-reason "conditionally patch configure to add dragonfly JDBC support"
+reason "patch configure to add dragonfly JDBC support"
 target @any
 
-mk block set condition "${LIBGDA5_SLAVE}==jdbc" <<'MK'
-dfly-patch:
+# Not in a ${LIBGDA5_SLAVE}==jdbc block: that would replace FreeBSD's
+# (USES=java, the JNI include dirs, --without-java for the other slaves).
+# The other slaves configure --without-java, so the edit is inert there.
+mk target set dfly-patch <<'MK'
 	${REINPLACE_CMD} -e 's@linux solaris@& dragonfly@g' \
 			 -e 's@lib/server@& -L$${JAVA_HOME}/lib/amd64/server -Wl,-rpath,$${JAVA_HOME}/lib/amd64/server@g' \
 		${WRKSRC}/configure
