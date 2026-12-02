@@ -1,0 +1,6 @@
+port devel/creduce
+type port
+reason "llvm18's libraries use libc++, its clang++ defaults to libstdc++: build with USES=dfly-libcxx, as devel/libclc"
+target @any
+
+mk add USES "dfly-libcxx"
