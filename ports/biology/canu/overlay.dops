@@ -1,6 +1,6 @@
 port biology/canu
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "OpenMP flags; accessing-v1.H needs <time.h> before its namespace says struct timespec (dragonfly/)"
 target @any
 
 mk add CFLAGS "-fopenmp"
