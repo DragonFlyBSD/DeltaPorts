@@ -1,0 +1,6 @@
+port www/littlefedi
+type port
+reason "go mod download at fetch needs CA roots in the build jail (as the Uses_go.mk diff gives GO_MODULE ports)"
+target @any
+
+mk add FETCH_DEPENDS "${LOCALBASE}/share/certs/ca-root-nss.crt:security/ca_root_nss"
