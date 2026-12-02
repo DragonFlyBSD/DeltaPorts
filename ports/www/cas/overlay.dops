@@ -1,0 +1,10 @@
+port www/cas
+type port
+reason "CMakeLists adds -Werror for gcc only (OpenSSL 3 MD5_* and expat deprecations) and sets libexec/cas only for FreeBSD; ASProfiler.hpp needs time.h for timespec (dragonfly/)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/"-Werror -Wall /"-Wall /' \
+		-e 's/MATCHES "FreeBSD"/MATCHES "FreeBSD|DragonFly"/' \
+		${WRKSRC}/CMakeLists.txt
+MK
