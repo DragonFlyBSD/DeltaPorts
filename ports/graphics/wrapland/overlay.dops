@@ -1,7 +1,8 @@
 port graphics/wrapland
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "output.cpp needs <cmath>, seat.cpp a WL_SEAT_ERROR_MISSING_CAPABILITY fallback (dragonfly/); no doxygen"
 target @any
 
-mk set USE_CLANG_FALLBACK "default"
+# Built with gcc, as its gcc-built consumers expect (libstdc++).
+mk bump PORTREVISION
 mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NDOXYGEN}"
