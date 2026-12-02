@@ -1,0 +1,4 @@
+port deskutils/mybee-qt
+type port
+reason "no sigqueue(): SIGURG via kill(), value from si_value; forkpty() from libutil.h as on FreeBSD (Qt6 has no Q_OS_FREEBSD here) (dragonfly/)"
+target @any
