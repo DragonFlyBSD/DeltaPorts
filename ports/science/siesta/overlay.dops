@@ -1,6 +1,7 @@
 port science/siesta
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "gfortran alias; the bundled Lua (flook) is built with plain gcc and no LOCALBASE flags, and gcc here does not search LOCALBASE for readline"
 target @any
 
 mk set BINARY_ALIAS "gfortran=gfortran$(_GCC_VER)"
+mk add MAKE_ENV "CPATH=${LOCALBASE}/include LIBRARY_PATH=${LOCALBASE}/lib"
