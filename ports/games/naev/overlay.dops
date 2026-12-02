@@ -1,7 +1,23 @@
 port games/naev
 type port
-reason "strip naev-data from RUN_DEPENDS when package building without builder"
+reason "strip naev-data from RUN_DEPENDS when package building without builder; a clang in PATH for meson's bindgen check; devel/cargo-crate-patches for the crates in the cargo-home cache; desktop file, icons and man page as on the other BSDs"
 target @any
+
+# meson.build requires a clang program for bindgen (FreeBSD has one in base).
+mk add BUILD_DEPENDS "clang${LLVM_DEFAULT}:devel/llvm${LLVM_DEFAULT}"
+mk add BINARY_ALIAS "clang=clang${LLVM_DEFAULT}"
+
+# Crates come unpacked in the cargo-home cache, not through USES=cargo,
+# so cargo:extra cannot apply the crate patches: do it here.
+mk target set post-extract <<'MK'
+	cd ${WRKDIR}/cargo-home/registry/src/index.crates.io-* && \
+	for c in *; do \
+		p=${PORTSDIR}/devel/cargo-crate-patches/files/extra-$$c; \
+		if [ -f $$p ]; then ${PATCH} -s -p1 < $$p || exit 1; fi; \
+	done
+	${REINPLACE_CMD} -e "s/in \['linux', 'freebsd', 'openbsd', 'netbsd'\]/in ['linux', 'dragonfly', 'freebsd', 'openbsd', 'netbsd']/" \
+		${WRKSRC}/meson.build
+MK
 
 mk set DPMSG "${WRKDIR}/dports-message"
 
