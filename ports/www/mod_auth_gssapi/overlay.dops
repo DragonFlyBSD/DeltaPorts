@@ -1,0 +1,7 @@
+port www/mod_auth_gssapi
+type port
+reason "no Kerberos in base: GSSAPI from MIT krb5, as the other overlays use (the default is keyed on FreeBSD releases)"
+target @any
+
+mk set OPTIONS_DEFAULT "GSSAPI_MIT"
+mk set OPTIONS_EXCLUDE "GSSAPI_BASE"
