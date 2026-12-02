@@ -1,0 +1,6 @@
+port graphics/skia
+type port
+reason "no llvm-ar in base here, base ar (binutils) does; no <malloc.h> (dragonfly/)"
+target @any
+
+mk remove BINARY_ALIAS "ar=llvm-ar"
