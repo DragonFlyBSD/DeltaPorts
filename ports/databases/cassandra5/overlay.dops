@@ -1,0 +1,7 @@
+port databases/cassandra5
+type port
+reason "zstd-jni jar is named after FreeBSD's arch; ARCH is x86_64 here"
+target @any
+
+text replace-once file Makefile from "-freebsd_${ARCH}.jar:maven" to "-freebsd_amd64.jar:maven"
+text replace-once file Makefile from "-freebsd_${ARCH}.jar ${STAGEDIR}" to "-freebsd_amd64.jar ${STAGEDIR}"
