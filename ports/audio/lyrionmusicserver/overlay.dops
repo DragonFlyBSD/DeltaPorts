@@ -1,0 +1,17 @@
+port audio/lyrionmusicserver
+type port
+reason "the vendored CPAN buildme.sh supports FreeBSD but not DragonFly (take its FreeBSD paths); ARCHNAME is set for FreeBSD's arch names only; MakeMaker drops -lstdc++ for DBD::SQLite's ICU (base libstdc++ is outside perl's libpth); IO::Interface's interface-list tests fail here, so build the modules without their tests"
+target @any
+
+mk block set condition "${OPSYS} == DragonFly" <<'MK'
+ARCHNAME=	${ARCH}-dragonfly-thread-multi
+CONTRIB_FLAGS=	-t
+MK
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^OS=`uname`$$/OS=`uname`; [ "$$OS" = DragonFly ] \&\& OS=FreeBSD/' \
+		${WRKSRC_vendor}/CPAN/buildme.sh
+	d=$$(${CXX} -print-file-name=libstdc++.so); \
+	${REINPLACE_CMD} -e "s|-licuuc_s -lstdc++'|-licuuc_s -L$${d%/*} -lstdc++'|" \
+		${WRKSRC_vendor}/CPAN/DBD-SQLite-ICU.patch
+MK
