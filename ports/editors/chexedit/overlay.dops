@@ -1,0 +1,6 @@
+port editors/chexedit
+type port
+reason "reads WINDOW members; ports ncurses is opaque unless NCURSES_INTERNALS"
+target @any
+
+mk add CFLAGS "-DNCURSES_INTERNALS"
