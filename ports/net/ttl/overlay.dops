@@ -1,0 +1,6 @@
+port net/ttl
+type port
+reason "DragonFly on the FreeBSD/NetBSD raw socket paths, no IPv4 DF as NetBSD (dragonfly/); cargo:extra for the pnet_datalink BPF patch"
+target @any
+
+mk set USES "cargo:extra"
