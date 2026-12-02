@@ -1,0 +1,4 @@
+port net/mgen
+type port
+reason "no getifmaddrs(3): protolib's GetGroupMemberships reports unsupported (dragonfly/)"
+target @any
