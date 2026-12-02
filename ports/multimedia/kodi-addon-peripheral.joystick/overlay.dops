@@ -1,0 +1,10 @@
+port multimedia/kodi-addon-peripheral.joystick
+type port
+reason "the Linux and udev interfaces FreeBSD builds use eventfd(); take it from devel/libepoll-shim"
+target @any
+
+mk add LIB_DEPENDS "libepoll-shim.so:devel/libepoll-shim"
+mk block set condition "1" <<'MK'
+CXXFLAGS+=	-I${LOCALBASE}/include/libepoll-shim
+LDFLAGS+=	-L${LOCALBASE}/lib -lepoll-shim
+MK
