@@ -1,0 +1,7 @@
+port misc/visp
+type port
+reason "VTK's CMake config needs MPI (math/vtk9 builds with OpenMPI): point FindMPI at openmpi's wrappers"
+target @any
+
+mk add CMAKE_ARGS "-DMPI_C_COMPILER=\"${LOCALBASE}/mpi/openmpi/bin/mpicc\""
+mk add CMAKE_ARGS "-DMPI_CXX_COMPILER=\"${LOCALBASE}/mpi/openmpi/bin/mpicxx\""
