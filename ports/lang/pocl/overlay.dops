@@ -1,3 +1,6 @@
 port lang/pocl
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "pocl_cl.h (dragonfly/); no libomp here (FreeBSD has it in base): OMP off, the pthread CPU device instead of the OpenMP one"
+target @any
+
+mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NOMP}"
