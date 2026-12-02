@@ -1,0 +1,9 @@
+port lang/smallbasic
+type port
+reason "console main.cpp wraps malloc() with glibc's __libc_malloc except on FreeBSD; skip it on DragonFly too"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/ && !defined(__FreeBSD__)$$/& \&\& !defined(__DragonFly__)/' \
+		${WRKSRC}/src/platform/console/main.cpp
+MK
