@@ -1,6 +1,6 @@
 port textproc/sonic
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "libclang for bindgen from llvm; cargo:extra for librocksdb-sys (FreeBSD's rocksdb platform on DragonFly)"
 target @any
 
 mk add MAKE_ENV "LIBCLANG_PATH=${LOCALBASE}/llvm${LLVM_DEFAULT}/lib"
