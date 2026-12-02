@@ -1,0 +1,6 @@
+port editors/tea
+type port
+reason "palette file names with spaces break the Makefile generator's depend step; build with ninja"
+target @any
+
+mk add USES "ninja"
