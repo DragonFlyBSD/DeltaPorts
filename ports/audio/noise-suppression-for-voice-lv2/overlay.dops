@@ -1,0 +1,6 @@
+port audio/noise-suppression-for-voice-lv2
+type port
+reason "the LV2 plugins never reach the stage dir with the Makefile generator; build with ninja, as FreeBSD's cmake.mk does"
+target @any
+
+mk add USES "ninja"
