@@ -1,0 +1,6 @@
+port textproc/opensearch
+type port
+reason "OPENSEARCH_ARCH maps amd64 to x64; ARCH is x86_64 here"
+target @any
+
+mk set OPENSEARCH_ARCH "${ARCH:S|aarch64|arm64|:S|amd64|x64|:S|x86_64|x64|}"
