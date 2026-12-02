@@ -3,4 +3,7 @@ type port
 reason "auto-converted from Makefile.DragonFly"
 target @any
 
-mk set IGNORE "FreeBSD-specific"
+# FreeBSD sets IGNORE only inside an .if, where mk set would put ours.
+mk block set condition "1" <<'MK'
+IGNORE=	FreeBSD-specific
+MK
