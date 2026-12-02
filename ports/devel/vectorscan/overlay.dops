@@ -1,0 +1,10 @@
+port devel/vectorscan
+type port
+reason "fat runtime build_wrapper.sh: no mktemp -p here; libc is /lib/libc.so.8"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's|mktemp -p /tmp |mktemp /tmp/|' \
+		-e 's|^LIBC_SO=.*|LIBC_SO=/lib/libc.so.8|' \
+		${WRKSRC}/cmake/build_wrapper.sh
+MK
