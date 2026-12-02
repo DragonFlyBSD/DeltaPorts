@@ -1,3 +1,12 @@
 port www/sogo
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "NSData+Crypto.m (dragonfly/); clang's int-conversion and function-pointer errors back to warnings, as FreeBSD does"
+target @any
+
+# FreeBSD adds these flags under .if ${OPSYS} == FreeBSD (clang 16+ made
+# them errors; USES=objc builds with clang here too).
+mk block set condition "1" <<'MK'
+CPPFLAGS+=	-Wno-error=int-conversion -Wno-error=incompatible-function-pointer-types
+# The MFA code (SOGoRootPage.m) declares variables with C23 auto.
+CPPFLAGS+=	-std=gnu23
+MK
