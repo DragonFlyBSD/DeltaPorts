@@ -1,0 +1,6 @@
+port games/vavoom
+type port
+reason "the progs targets race: strife's game.dat can compile before uibase.dat exists"
+target @any
+
+mk set MAKE_JOBS_UNSAFE "yes"
