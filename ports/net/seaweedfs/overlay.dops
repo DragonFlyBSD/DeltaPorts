@@ -1,3 +1,11 @@
 port net/seaweedfs
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "Statfs_t.Blocks is int64 on DragonFly: convert it in disk_supported.go; GetFileUidGid's Stat_t version lists the BSDs but not dragonfly"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/disk.All = fs.Blocks \* uint64(fs.Bsize)/disk.All = uint64(fs.Blocks) * uint64(fs.Bsize)/' \
+		${WRKSRC}/weed/stats/disk_supported.go
+	${REINPLACE_CMD} -e 's,^//go:build linux || darwin || freebsd ,//go:build linux || darwin || dragonfly || freebsd ,' \
+		${WRKSRC}/weed/util/file_util_non_posix.go
+MK
