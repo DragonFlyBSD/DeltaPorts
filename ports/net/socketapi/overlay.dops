@@ -1,0 +1,9 @@
+port net/socketapi
+type port
+reason "DragonFly in tdsystem.h's __FreeBSD__ test, which USES=alias used to cover (else it takes the Linux headers)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^#elif defined(__FreeBSD__)$$/#elif defined(__FreeBSD__) || defined(__DragonFly__)/' \
+		${WRKSRC}/socketapi/tdsystem.h
+MK
