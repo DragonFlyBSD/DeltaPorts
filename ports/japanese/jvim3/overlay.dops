@@ -1,0 +1,15 @@
+port japanese/jvim3
+type port
+reason "no termlib in base: termcap from ncurses' libtinfo; DragonFly in its __FreeBSD__ tests (bcopy/bzero/ioctl prototypes); no sys/dir.h, dirent.h"
+target @any
+
+mk add USES "ncurses"
+mk remove LIBS "-ltermlib"
+mk add LIBS "-ltinfo"
+
+mk target set dfly-patch <<'MK'
+	${GREP} -rl --include='*.[ch]' __FreeBSD__ ${WRKSRC}/src | ${XARGS} ${REINPLACE_CMD} -E \
+		-e 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		-e 's/^#([[:space:]]*)ifdef[[:space:]]+__FreeBSD__/#\1if defined(__FreeBSD__) || defined(__DragonFly__)/'
+	${GREP} -rl '<sys/dir.h>' ${WRKSRC}/src | ${XARGS} ${REINPLACE_CMD} -e 's|<sys/dir.h>|<dirent.h>|'
+MK
