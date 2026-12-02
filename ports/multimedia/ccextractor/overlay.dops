@@ -1,0 +1,10 @@
+port multimedia/ccextractor
+type port
+reason "FreeBSD's patches use libmd's sha256.h and -lmd; base has no libmd, take security/libmd. leptonica-sys/tesseract-sys ask pkg-config for include dirs on FreeBSD only: give bindgen LOCALBASE; no source-specific multicast join here (dragonfly/)"
+target @any
+
+mk add LIB_DEPENDS "libmd.so:security/libmd"
+# security/libmd's sha256.h is OpenSSL's SHA256_*: link libcrypto too.
+mk add LIBS "-lcrypto"
+mk add CFLAGS "-I${LOCALBASE}/include"
+mk add CARGO_ENV "BINDGEN_EXTRA_CLANG_ARGS=-I${LOCALBASE}/include"
