@@ -1,0 +1,10 @@
+port net-p2p/cardano-db-sync
+type port
+reason "DragonFly: blockio takes FreeBSD's serial backend (src-linux), else it has no System.FS.BlockIO.Internal"
+target @any
+
+# FreeBSD's blockio.cabal patch adds an os(freebsd) case.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^  elif os(freebsd)$$/  elif os(freebsd) || os(dragonfly)/' \
+		${WRKSRC}/_cabal_deps/blockio-0.1.1.2/blockio.cabal
+MK
