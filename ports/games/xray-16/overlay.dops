@@ -1,0 +1,6 @@
+port games/xray-16
+type port
+reason "source names like Blender_Lm(EbB).cpp read as archive members in make's Makefile generator output; build with ninja"
+target @any
+
+mk add USES "ninja"
