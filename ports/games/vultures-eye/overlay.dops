@@ -1,5 +1,14 @@
 port games/vultures-eye
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "DragonFly in NetHack's __FreeBSD__ tests (srandom prototype, mail path), which USES=alias used to cover; clang and libc++ as on FreeBSD, since hack.h's min/max macros break libstdc++ headers"
 target @any
 
+# The dependencies (SDL 1.2, SDL_mixer, SDL_ttf, libpng) have C APIs.
+mk add USES "dfly-libcxx"
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E -e 's/!defined\(__FreeBSD__\)/!defined(__FreeBSD__) \&\& !defined(__DragonFly__)/g' \
+		-e 's/([^!])defined\(__FreeBSD__\)/\1(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/include/system.h ${WRKSRC}/include/unixconf.h \
+		${WRKSRC}/src/mail.c ${WRKSRC}/win/tty/termcap.c
+MK
