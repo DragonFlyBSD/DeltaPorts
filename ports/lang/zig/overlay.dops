@@ -1,6 +1,6 @@
 port lang/zig
 type port
-reason "DragonFly: drop -lmd from STATIC_LDFLAGS, add -llzma; build with clang21 and libc++ like the devel/llvm21 it links, and have build.zig link that libc++ (dragonfly/@<line> patch)"
+reason "DragonFly: drop -lmd from STATIC_LDFLAGS, add -llzma; build with clang21 and libc++ like the devel/llvm21 it links, and have build.zig link that libc++; std reads errno through __errno_location(); FreeBSD threads and locale code in the bundled libc++ (dragonfly/@<line> patches, dfly-patch)"
 target @any
 
 mk eval STATIC_LDFLAGS "${STATIC_LDFLAGS:N-lmd} -llzma"
@@ -9,7 +9,13 @@ mk target set dfly-patch <<'MK1'
 		${TOUCH} ${BUILD_WRKSRC}/build.ninja
 	${REINPLACE_CMD} -e 's@LLVM_SYSTEM_LIBS_SPACES}"@LLVM_SYSTEM_LIBS_SPACES} -llzma"@g' \
 		${WRKSRC}/cmake/Findllvm.cmake
-
+	${REINPLACE_CMD} -e 's/^\(# *\)ifdef __FreeBSD__$$/\1if defined(__FreeBSD__) || defined(__DragonFly__)/' \
+		${WRKSRC}/lib/libcxx/include/__config
+	${REINPLACE_CMD} -e 's/^\(# *elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__)\)$$/\1 || defined(__DragonFly__)/' \
+		-e 's/^\(# *elif defined(__FreeBSD__)\)$$/\1 || defined(__DragonFly__)/' \
+		${WRKSRC}/lib/libcxx/include/__locale ${WRKSRC}/lib/libcxx/include/__locale_dir/locale_base_api.h
+	${REINPLACE_CMD} -e 's/^\(# *if defined(__APPLE__) || defined(__FreeBSD__)\)$$/\1 || defined(__DragonFly__)/' \
+		${WRKSRC}/lib/libcxx/include/locale ${WRKSRC}/lib/libcxx/src/locale.cpp
 MK1
 
 # devel/llvm21 is built against libc++ on DragonFly, and zig's C++ glue
@@ -17,3 +23,10 @@ MK1
 # link: undefined llvm:: symbols with std::__cxx11 types.
 target @2026Q4,@main
 mk add USES "dfly-libcxx:21"
+
+# lib/std/c.zig (dragonfly/@<line>): errno is a TLS variable in libc, and
+# -fsingle-threaded builds read it as a plain global, which faulted.
+# lib/libcxx/include/__config: zig sets no libc++ thread API, and __config's
+# OS list has no DragonFly ("No thread API"). dfly-patch: the bundled libc++
+# takes FreeBSD's locale code here, as devel/libcxx20's patches do.
+mk bump PORTREVISION
