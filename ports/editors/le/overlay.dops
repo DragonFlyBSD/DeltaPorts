@@ -1,0 +1,9 @@
+port editors/le
+type port
+reason "bundled gnulib redefines __nonnull glibc-style, breaking DragonFly's __nonnull(1) in stdlib.h; rename gnulib's (as editors/poke)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E 's/[[:<:]]__nonnull[[:>:]]/__nonnull_gl/g' \
+		${WRKSRC}/lib/cdefs.h ${WRKSRC}/lib/libc-config.h
+MK
