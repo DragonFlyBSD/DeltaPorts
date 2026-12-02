@@ -1,0 +1,10 @@
+port archivers/ouch
+type port
+reason "unrar-ng-sys names no C++ library for DragonFly: link libstdc++ (crate patch) and build unrar against it"
+target @any
+
+# USES=llvm's clang++, and unrar-ng-sys's -stdlib=libc++, would build unrar
+# against libc++; the crate patch links stdc++ here, as on Linux and NetBSD.
+mk add CXXFLAGS "-stdlib=libstdc++"
+mk remove USES "cargo"
+mk add USES "cargo:extra"
