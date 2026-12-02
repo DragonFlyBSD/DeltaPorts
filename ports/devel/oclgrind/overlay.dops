@@ -1,3 +1,11 @@
 port devel/oclgrind
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "libclang*.a is gcc14 against libc++: build with gcc14 and libc++ as devel/ispc, not clang (vtables point at discarded thunks); FreeBSD's lib dir and exe path cases (dragonfly/)"
+target @any
+
+mk block set condition "1" <<'MK'
+USE_GCC_VERSION=	14
+LIB_DEPENDS+=		libc++.so.1:devel/libcxx${LLVM_VER}
+CXXFLAGS+=		-nostdinc++ -nostdlib++ -isystem ${LOCALBASE}/llvm${LLVM_VER}/include/c++/v1
+LDFLAGS+=		-L${LOCALBASE}/llvm${LLVM_VER}/lib -Wl,-rpath=${LOCALBASE}/llvm${LLVM_VER}/lib -lc++ -lc++abi -lm
+MK
