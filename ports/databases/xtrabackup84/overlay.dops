@@ -1,0 +1,12 @@
+port databases/xtrabackup84
+type port
+reason "WITH_EDITLINE=system expects FreeBSD's public base libedit, take devel/libedit; MySQL 8.4 tree as in mysql84-server: DNS SRV, abseil, resource groups, router (dragonfly/); DragonFly in FreeBSD's kqueue and host_free_memory branches"
+target @any
+
+mk add USES "libedit"
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -E 's/defined ?\(__FreeBSD__\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/storage/innobase/xtrabackup/src/file_utils.cc \
+		${WRKSRC}/storage/innobase/xtrabackup/src/utils.cc
+MK
