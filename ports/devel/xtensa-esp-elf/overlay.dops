@@ -1,0 +1,12 @@
+port devel/xtensa-esp-elf
+type port
+reason "base gcc does not search LOCALBASE as FreeBSD's lang/gcc does (configure's LIBS=-lintl; FreeBSD's LDFLAGS=-I is a typo); kconfig needs ports ncurses, whose panel/menu have no w suffix; mconf lacked CURSES_CFLAGS (dragonfly/)"
+target @any
+
+mk remove BUILD_ENV "LDFLAGS=-I${PREFIX}/lib"
+mk add BUILD_ENV "LDFLAGS=-L${LOCALBASE}/lib"
+mk add BUILD_ENV "CPPFLAGS=-I${LOCALBASE}/include"
+mk add BUILD_ENV "CURSES_CFLAGS=-I${LOCALBASE}/include/ncurses"
+mk add BUILD_ENV "PANEL_LIBS=-lpanel"
+mk add BUILD_ENV "MENU_LIBS=-lmenu"
+mk add USES "ncurses:port"
