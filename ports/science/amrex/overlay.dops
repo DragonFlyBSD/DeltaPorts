@@ -1,0 +1,6 @@
+port science/amrex
+type port
+reason "DragonFly: the MPI flags come from pkgconf, which nothing else brings in here"
+target @any
+
+mk add USES "pkgconfig"
