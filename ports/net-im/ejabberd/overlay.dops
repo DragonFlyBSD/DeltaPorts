@@ -1,7 +1,12 @@
 port net-im/ejabberd
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "LOCALBASE flags; no sha256sum: compare against sha256 -q in the invites page script"
 target @any
 
 mk add LDFLAGS "-L${LOCALBASE}/lib"
 mk add CFLAGS "-I${LOCALBASE}/include"
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's,echo "$$1 $$2" | sha256sum -c [^ ]*,[ "$$(${SHA256} -q "$$2")" = "$$1" ],' \
+		${WRKSRC}/tools/dl_invites_page_deps.sh
+MK
