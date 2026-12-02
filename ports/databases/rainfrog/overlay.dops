@@ -1,0 +1,15 @@
+port databases/rainfrog
+type port
+reason "DragonFly: no <features.h>; skip it in libduckdb-sys's bundled duckdb as databases/duckdb does; keyring as on FreeBSD (dragonfly/); cargo:extra for the mac_address patch"
+target @any
+
+mk set USES "cargo:extra"
+
+# build.rs unpacks the duckdb sources from a tarball in the crate.
+mk target set dfly-patch <<'MK'
+	@cd ${CARGO_VENDOR_DIR}/libduckdb-sys-[0-9]* && \
+		${TAR} -xzf duckdb.tar.gz && \
+		${SED} -i '' -e 's/defined(__APPLE__) || defined(__FreeBSD__)$$/& || defined(__DragonFly__)/' \
+			duckdb/src/include/duckdb/common/platform.hpp && \
+		${TAR} -czf duckdb.tar.gz duckdb && ${RM} -r duckdb
+MK
