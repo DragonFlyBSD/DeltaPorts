@@ -1,0 +1,4 @@
+port devel/stringzilla
+type port
+reason "bundled ForkUnion builds its thread pools only for FU_ON_POSIX (Linux, macOS, FreeBSD); its generic POSIX paths cover DragonFly (dragonfly/)"
+target @any
