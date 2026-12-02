@@ -1,0 +1,10 @@
+port filesystems/moosefs-master
+type port
+reason "configure takes its FUSE path for *bsd* host_os only; dragonfly fell to fuse=no and the client (mfsmount forced) failed. Client only: the others keep their current branch"
+target @any
+
+mk target set dfly-patch <<'MK'
+	if [ "${MFS_COMPONENT}" = client ]; then \
+		${REINPLACE_CMD} -e 's/^  \*bsd\*)$$/  *bsd*|dragonfly*)/' ${WRKSRC}/configure; \
+	fi
+MK
