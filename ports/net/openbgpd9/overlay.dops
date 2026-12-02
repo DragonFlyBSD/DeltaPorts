@@ -1,0 +1,8 @@
+port net/openbgpd9
+type port
+reason "compat util.h declares fparseln() with FreeBSD's struct __sFILE; DragonFly's stdio.h has it already"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e '/^char   \*fparseln(struct __sFILE \*/d' ${WRKSRC}/include/util.h
+MK
