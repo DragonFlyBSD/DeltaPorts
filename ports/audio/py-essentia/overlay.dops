@@ -1,0 +1,6 @@
+port audio/py-essentia
+type port
+reason "EXTRACT_ONLY is a glob that also matches older essentia tarballs left in DISTDIR"
+target @any
+
+mk set EXTRACT_ONLY "${DISTFILES:Nwaf:C/:.*//}"
