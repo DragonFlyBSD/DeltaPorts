@@ -1,0 +1,9 @@
+port misc/json-tui
+type port
+reason "args.hxx has try/catch: gcc rejects that under -fno-exceptions (clang lets system headers pass); keep exceptions on"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e '/target_compile_options(json-tui-lib PUBLIC -fno-exceptions)/d' \
+		${WRKSRC}/cmake/options.cmake
+MK
