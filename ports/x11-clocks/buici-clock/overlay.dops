@@ -1,0 +1,6 @@
+port x11-clocks/buici-clock
+type port
+reason "res_l.o can compile before bison writes res_y.hxx"
+target @any
+
+mk set MAKE_JOBS_UNSAFE "yes"
