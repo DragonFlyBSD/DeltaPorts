@@ -1,8 +1,13 @@
 port finance/chiapos
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "cxxfs_gcc8; FreeBSD's patch drops the python module and links ProofOfSpace in the FreeBSD branch, take that branch on DragonFly"
 target @any
 
 mk add BUILD_DEPENDS "cxxfs_gcc8>0:misc/cxxfs_gcc8"
 mk add CXXFLAGS "-isystem ${LOCALBASE}/cxxfs_gcc8"
 mk add LDFLAGS "-L${LOCALBASE}/cxxfs_gcc8"
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^elseif (\$${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")$$/elseif (\$${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD|DragonFly")/' \
+		${WRKSRC}/CMakeLists.txt
+MK
