@@ -1,6 +1,6 @@
 port devel/libclc
 type port
-reason "DragonFly: build the llvm17/llvm18 flavors' host tool with clang and libc++, like the LLVM they link"
+reason "DragonFly: build each flavor's host tool with the compiler and C++ library its LLVM was built with"
 
 # devel/llvm17 and llvm18 set USE_CLANG_FALLBACK=default, so their libraries
 # are built with clang${LLVM_DEFAULT} against that generation's libc++, but
@@ -13,3 +13,10 @@ reason "DragonFly: build the llvm17/llvm18 flavors' host tool with clang and lib
 target @2026Q4,@main
 
 mk add USES "${FLAVOR:Mllvm1[78]:C/.+/dfly-libcxx/}"
+
+# devel/llvm15 and llvm16 are built with base gcc (libstdc++, CXXABI_1.3.13),
+# but their clang++ links the gcc80 libstdc++, so prepare_builtins failed to
+# load libLLVM. Keep base gcc for it (noexport); the CLC sources are still
+# compiled with the flavor's clang, which CMake finds in the LLVM tools dir.
+mk remove USES "llvm:${FLAVOR:S/llvm//},build"
+mk add USES "llvm:${FLAVOR:S/llvm//},build${FLAVOR:Mllvm1[56]:C/.+/,noexport/}"
