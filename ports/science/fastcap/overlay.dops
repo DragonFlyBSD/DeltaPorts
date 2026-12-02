@@ -1,6 +1,9 @@
 port science/fastcap
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "serial build; gcc alias to the base compiler"
 target @any
 
 mk set MAKE_JOBS_UNSAFE "yes"
+
+# The gcc alias points at gcc${GCC_DEFAULT}, which DragonFly's base gcc is not.
+mk eval BINARY_ALIAS "gcc=${CC} make=gmake"
