@@ -1,0 +1,10 @@
+port www/grr
+type port
+reason "clang's incompatible-function-pointer-types error back to a warning, as FreeBSD does"
+target @any
+
+# FreeBSD adds it under .if ${OPSYS} == FreeBSD; USES=gnustep builds with
+# clang here too.
+mk block set condition "1" <<'MK'
+CPPFLAGS+=	-Wno-error=incompatible-function-pointer-types
+MK
