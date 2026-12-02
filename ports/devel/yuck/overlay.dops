@@ -1,0 +1,6 @@
+port devel/yuck
+type port
+reason "the build makes yuck-scmver again through a recursive gmake; both compile yuck-scmver.c into the same .deps file and race"
+target @any
+
+mk set MAKE_JOBS_UNSAFE "yes"
