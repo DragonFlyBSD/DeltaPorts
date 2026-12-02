@@ -1,6 +1,6 @@
 port misc/rash
 type port
-reason "opt into cargo:extra for the aws-lc-sys getentropy() patch"
+reason "opt into cargo:extra for the aws-lc-sys getentropy() and ipc-channel patches"
 target @any
 
 mk eval USES "${USES:S/cargo/cargo:extra/}"
