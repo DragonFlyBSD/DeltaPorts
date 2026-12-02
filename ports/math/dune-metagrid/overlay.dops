@@ -1,0 +1,8 @@
+port math/dune-metagrid
+type port
+reason "dune-uggrid's CMake config needs MPI: point FindMPI at openmpi's wrappers, as math/dune-grid does"
+target @any
+
+mk add CMAKE_ARGS "-DMPI_C_COMPILER=\"${LOCALBASE}/mpi/openmpi/bin/mpicc\""
+mk add CMAKE_ARGS "-DMPI_CXX_COMPILER=\"${LOCALBASE}/mpi/openmpi/bin/mpicxx\""
+mk add CMAKE_ARGS "-DMPI_Fortran_COMPILER=\"${LOCALBASE}/mpi/openmpi/bin/mpifort\""
