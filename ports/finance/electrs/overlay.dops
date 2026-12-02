@@ -1,0 +1,6 @@
+port finance/electrs
+type port
+reason "USES=llvm's clang++ defaults to libc++, but the cc crate links libstdc++ on dragonfly: build the bundled rocksdb against libstdc++"
+target @any
+
+mk add CXXFLAGS "-stdlib=libstdc++"
