@@ -1,0 +1,9 @@
+port multimedia/gstreamer1-plugins-msdk
+type port
+reason "FreeBSD's gst va patch takes the libva-drm path for linux and freebsd only; DragonFly fell to the Windows one (libva-win32)"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e "s/host_system in \['linux', 'freebsd'\]/host_system in ['linux', 'freebsd', 'dragonfly']/" \
+		${WRKSRC}/gst-libs/gst/va/meson.build
+MK
