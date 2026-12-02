@@ -1,6 +1,6 @@
 port devel/llbuild
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "ncurses, DragonFly in the BSD CMake tests (dragonfly/), no mallctl() here (FreeBSD's config.h patch enables it)"
 target @any
 
 mk add USES "ncurses"
@@ -14,4 +14,6 @@ mk target set dfly-patch <<'MK1'
 		${WRKSRC}/unittests/Basic/CMakeLists.txt	\
 		${WRKSRC}/unittests/BuildSystem/CMakeLists.txt	\
 		${WRKSRC}/unittests/Ninja/CMakeLists.txt
+	${REINPLACE_CMD} -e 's|^#define HAVE_MALLCTL 1$$|/* #undef HAVE_MALLCTL */|' \
+		${WRKSRC}/include/llvm/Config/config.h
 MK1
