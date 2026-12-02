@@ -1,6 +1,6 @@
 port sysutils/bareos23-server
 type port
-reason "DragonFly: build without ACL and xattr support; link libintl for NLS"
+reason "DragonFly: build without ACL and xattr support; link libintl for NLS; jansson for libbareossd"
 
 # core/CMakeLists.txt only knows FreeBSD among the BSDs: on DragonFly it
 # finds sys/acl.h and sys/extattr.h, turns on HAVE_ACL and HAVE_XATTR, but
@@ -17,3 +17,10 @@ mk set NLS_LDFLAGS "-lintl"
 # server build links the client's installed libbareosfastlz, and FreeBSD's
 # patch adds the bundled fastlz include dir for autoxflate-sd only under
 # HAVE_FREEBSD_OS; take that branch on DragonFly too.
+
+# libbareossd calls jansson, but only bareos-sd links it (FreeBSD's patch),
+# so GNU ld fails btape, bscan and the other tools on libbareossd.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^  bareossd PRIVATE bareos Threads::Threads fmt::fmt-header-only$$/& $${JANSSON_LIBRARIES}/' \
+		${WRKSRC}/core/src/stored/CMakeLists.txt
+MK
