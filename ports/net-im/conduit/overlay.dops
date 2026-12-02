@@ -1,3 +1,7 @@
 port net-im/conduit
 type port
-reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
+reason "opt into cargo:extra for the rust-librocksdb-sys patch (libstdc++ here, as on Linux)"
+target @any
+
+mk remove USES "cargo"
+mk add USES "cargo:extra"
