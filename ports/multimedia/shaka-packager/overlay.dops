@@ -1,0 +1,4 @@
+port multimedia/shaka-packager
+type port
+reason "no IP_ADD_SOURCE_MEMBERSHIP: source-specific multicast input fails as unsupported (dragonfly/)"
+target @any
