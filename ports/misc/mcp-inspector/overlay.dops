@@ -1,0 +1,14 @@
+port misc/mcp-inspector
+type port
+reason "ARCH is x86_64 here (JS_ARCH, distinfo name); DragonFly in keyring-node's FreeBSD gates"
+target @any
+
+mk set JS_ARCH "${ARCH:S/amd64/x64/:S/x86_64/x64/:S/aarch64/arm64/:S/i386/ia32/:S/powerpc64le/ppc64le/:S/powerpc64/ppc64/:C/armv[67]/arm/}"
+mk set DISTINFO_FILE "${.CURDIR}/distinfo.${ARCH:S/x86_64/amd64/}"
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/target_os = "freebsd", target_os = "openbsd"/target_os = "freebsd", target_os = "dragonfly", target_os = "openbsd"/' \
+		-e 's/any(target_os = "linux", target_os = "freebsd")/any(target_os = "linux", target_os = "freebsd", target_os = "dragonfly")/' \
+		${WRKSRC_keyring}/Cargo.toml ${WRKSRC_keyring}/src/entry.rs \
+		${WRKSRC_keyring}/src/async_entry.rs
+MK
