@@ -1,0 +1,7 @@
+port databases/redisbloom
+type port
+reason "gcc has no -fblocks and nothing uses blocks (upstream adds it for macOS and sanitizers only); do-build's env -i leaves gcc no PATH to find ld"
+target @any
+
+mk remove CFLAGS "-fblocks"
+mk set SETENVI "${SETENV} -i ${WRK_ENV}"
