@@ -1,0 +1,7 @@
+port news/flnews
+type port
+reason "mkconfig links -lssl -lcrypto with LDFLAGS only and reads the API level from openssl(1); the SSL in use is in LOCALBASE here, base has LibreSSL's openssl"
+target @any
+
+mk add LDFLAGS "-L${OPENSSLLIB}"
+mk add BINARY_ALIAS "openssl=${OPENSSLBASE}/bin/openssl"
