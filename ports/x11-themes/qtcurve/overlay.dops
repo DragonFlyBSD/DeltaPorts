@@ -3,6 +3,8 @@ type port
 reason "disable upstream patching when not building as QTCURVE_SLAVE"
 target @any
 
-mk block set condition "!defined(QTCURVE_SLAVE)" <<'MK'
-DFLY_PATCHDIR=	${MASTERDIR}/none
-MK
+# Next to FreeBSD's PATCHDIR in its !QTCURVE_SLAVE branch; a block with
+# that condition replaces the whole .if/.else block (the slaves' settings).
+text line-insert-after file Makefile \
+     anchor "PATCHDIR=\t${MASTERDIR}/none" \
+     line   "DFLY_PATCHDIR=\t${MASTERDIR}/none"
