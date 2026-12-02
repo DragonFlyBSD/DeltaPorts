@@ -1,0 +1,8 @@
+port textproc/html-pretty
+type port
+reason "tarball ships a SPARC htmlpty, its *.o and an AT&T-lex htmlpty.c (non-constant stdin initializer); configure leaves config.h unchanged here, so make keeps them: regenerate from htmlpty.l with flex"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${RM} ${WRKSRC}/htmlpty ${WRKSRC}/htmlpty.c ${WRKSRC}/*.o
+MK
