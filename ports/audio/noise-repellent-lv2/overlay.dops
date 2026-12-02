@@ -1,0 +1,6 @@
+port audio/noise-repellent-lv2
+type port
+reason "the JUCE target's output name has a space, which the Makefile generator cannot build; build with ninja"
+target @any
+
+mk add USES "ninja"
