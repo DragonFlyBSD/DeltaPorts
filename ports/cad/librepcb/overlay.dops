@@ -1,0 +1,3 @@
+port cad/librepcb
+type port
+reason "DragonFly takes the FreeBSD process-name code (dragonfly/)"
