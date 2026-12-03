@@ -1,0 +1,18 @@
+port audio/cardinal
+type port
+reason "drop clang's -Wno-error=missing-template-arg-list-after-template-kw, which gcc rejects; QuickJS's FreeBSD sighandler_t (dragonfly/); JUCE's BSD platform with DragonFly's kinfo_proc; ysfx's fts comparator type"
+target @any
+
+text line-remove file Makefile exact "CXXFLAGS+=\t-Wno-error=missing-template-arg-list-after-template-kw # workaround for surgext/src/VCO.cpp:1051:28: error: a template argument list is expected after a name prefixed by the template keyword [-Wmissing-template-arg-list-after-template-kw]"
+
+# JUCE sets JUCE_BSD for FreeBSD and OpenBSD only ("Unknown platform!"); its
+# debugger check reads FreeBSD's kinfo_proc. ysfx's fts_open() comparator
+# takes FreeBSD's const FTSENT *const * here too.
+mk target set dfly-patch <<'MK'
+	${FIND} ${WRKSRC} -name juce_TargetPlatform.h -exec ${REINPLACE_CMD} \
+		-e 's/^\(#elif defined (__FreeBSD__) || (__OpenBSD__)\)/\1 || defined (__DragonFly__)/' {} +
+	${FIND} ${WRKSRC} -name juce_linux_SystemStats.cpp -exec ${REINPLACE_CMD} \
+		-e 's/info\.ki_flag & P_TRACED/info.kp_flags \& P_TRACED/' {} +
+	${REINPLACE_CMD} -e 's/^#if !defined(__FreeBSD__)/#if !defined(__FreeBSD__) \&\& !defined(__DragonFly__)/' \
+		${WRKSRC}/carla/source/modules/ysfx/sources/ysfx_utils_fts.cpp
+MK
