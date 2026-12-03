@@ -1,0 +1,42 @@
+--- library/std/src/fs/tests.rs.orig
++++ library/std/src/fs/tests.rs
+@@ -179,6 +179,7 @@
+         windows,
+         target_os = "aix",
+         target_os = "cygwin",
++        target_os = "dragonfly",
+         target_os = "freebsd",
+         target_os = "fuchsia",
+         target_os = "hurd",
+@@ -213,6 +214,7 @@
+         windows,
+         target_os = "aix",
+         target_os = "cygwin",
++        target_os = "dragonfly",
+         target_os = "freebsd",
+         target_os = "fuchsia",
+         target_os = "hurd",
+@@ -248,6 +250,7 @@
+         windows,
+         target_os = "aix",
+         target_os = "cygwin",
++        target_os = "dragonfly",
+         target_os = "freebsd",
+         target_os = "fuchsia",
+         target_os = "hurd",
+@@ -280,6 +283,7 @@
+         windows,
+         target_os = "aix",
+         target_os = "cygwin",
++        target_os = "dragonfly",
+         target_os = "freebsd",
+         target_os = "fuchsia",
+         target_os = "hurd",
+@@ -314,6 +318,7 @@
+         windows,
+         target_os = "aix",
+         target_os = "cygwin",
++        target_os = "dragonfly",
+         target_os = "freebsd",
+         target_os = "fuchsia",
+         target_os = "hurd",
