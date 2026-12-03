@@ -1,6 +1,6 @@
 port graphics/zeno
 type port
-reason "FreeBSD links libomp for its lld (gcc's OpenMP is libgomp); DragonFly in FreeBSD's __linux__ additions (no Windows updater)"
+reason "FreeBSD links libomp for its lld (gcc's OpenMP is libgomp); DragonFly in FreeBSD's __linux__ additions (no Windows updater); qwt6's qt5 flavor by name"
 target @any
 
 mk remove LDFLAGS "-lomp"
@@ -8,3 +8,6 @@ mk target set dfly-patch <<'MK'
 	${REINPLACE_CMD} -E 's/defined[ ]*\([ ]*__FreeBSD__[ ]*\)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
 		${WRKSRC}/ui/zenoedit/zenomainwindow.cpp ${WRKSRC}/ui/zenoedit/updaterequest/zsnetthread.cpp
 MK
+
+# qwt6's default flavor is qt6 now; the Qt 6 zeno on main names its own.
+mk eval BUILD_DEPENDS "${BUILD_DEPENDS:S|x11-toolkits/qwt6$|x11-toolkits/qwt6@qt5|}"
