@@ -1,0 +1,6 @@
+port devel/py-etcd3gw
+type port
+reason "pbr's build backend needs setuptools and wheel, which py-pbr does not bring"
+target @any
+
+mk add BUILD_DEPENDS "${PYTHON_PKGNAMEPREFIX}setuptools>=0:devel/py-setuptools@${PY_FLAVOR} ${PYTHON_PKGNAMEPREFIX}wheel>=0:devel/py-wheel@${PY_FLAVOR}"
