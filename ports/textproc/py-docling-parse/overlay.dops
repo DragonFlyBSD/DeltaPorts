@@ -1,0 +1,9 @@
+port textproc/py-docling-parse
+type port
+reason "FreeBSD's link set in os_opts.cmake (no libresolv) for DragonFly too"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/^elseif(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")/elseif(CMAKE_SYSTEM_NAME MATCHES "FreeBSD|DragonFly")/' \
+		${WRKSRC}/cmake/os_opts.cmake
+MK
