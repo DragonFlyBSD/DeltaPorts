@@ -1,0 +1,9 @@
+port misc/colibri
+type port
+reason "glm.c takes its POSIX code (mmap, mlock, getrusage, select, SIGINT) on Apple, Linux and FreeBSD only"
+target @any
+
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/defined(__FreeBSD__)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		${WRKSRC}/c/glm.c ${WRKSRC}/c/olmoe.c
+MK
