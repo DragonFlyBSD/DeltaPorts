@@ -1,0 +1,13 @@
+port security/openvpn-auth-ldap
+type port
+reason "clang defaults to the GCC ObjC runtime ABI on DragonFly, to GNUstep's on FreeBSD; libobjc2 is GNUstep's. The runtime probe calls puts() undeclared; lemon.c is pre-C23"
+target @any
+
+# Without it the configure probes fail to link (__objc_class_name_Object)
+# or crash: "Could not locate a working Objective-C runtime". The GNU
+# runtime probe also calls puts() without <stdio.h>, an error since clang 16.
+mk add OBJCFLAGS "-fobjc-runtime=gnustep -Wno-error=implicit-function-declaration"
+
+# autoconf 2.72 adds -std=gnu23 to CC, and the bundled lemon.c declares
+# its functions with (), which C23 reads as (void).
+mk add CONFIGURE_ENV "ac_cv_prog_cc_c23=no"
