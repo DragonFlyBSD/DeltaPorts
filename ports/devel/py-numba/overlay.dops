@@ -1,5 +1,6 @@
 port devel/py-numba
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "FreeBSD marks it broken without base's /usr/include/omp.h; DragonFly's base gcc brings OpenMP (its own omp.h, libgomp)"
 target @any
 
+text line-remove file Makefile exact "BROKEN=\t\trequires OpenMP support that is missing on this architecture"
