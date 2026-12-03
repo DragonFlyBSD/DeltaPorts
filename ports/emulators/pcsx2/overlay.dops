@@ -1,0 +1,26 @@
+port emulators/pcsx2
+type port
+reason "gcc has no -march=penryn: core2 with SSE 4.1; cubeb_jack without _POSIX_SOURCE; the FreeBSD code paths, alloca from <stdlib.h>, no elfctl, and cpuinfo's FreeBSD backend (dragonfly/)"
+target @any
+
+# FreeBSD's extra patch picks penryn, the oldest SSE 4.1 CPU, by its clang name.
+# cubeb_jack.cpp's _POSIX_SOURCE hides the C99 names libstdc++ needs.
+# Take the FreeBSD branches, except the absolute shm_open() name: ours drops
+# the leading slash and resolves it under /var/run/shm. No <malloc.h> here:
+# alloca() is in <stdlib.h>.
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/"-march=penryn"/"-march=core2" "-msse4.1"/' \
+		${WRKSRC}/cmake/BuildParameters.cmake
+	${REINPLACE_CMD} -e 's/^#if !defined(__FreeBSD__) \&\& !defined(__NetBSD__)$$/& \&\& !defined(__DragonFly__)/' \
+		${WRKSRC}/3rdparty/cubeb/src/cubeb_jack.cpp
+	${GREP} -rlE 'defined\(__FreeBSD__\)|^#ifdef __FreeBSD__$$' ${WRKSRC}/common ${WRKSRC}/pcsx2 ${WRKSRC}/pcsx2-qt | \
+		${XARGS} ${REINPLACE_CMD} -e 's/defined(__FreeBSD__)/(defined(__FreeBSD__) || defined(__DragonFly__))/g' \
+		-e 's/^#ifdef __FreeBSD__$$/#if defined(__FreeBSD__) || defined(__DragonFly__)/'
+	${REINPLACE_CMD} -e '/GetFileMappingName/,/^}/s/(defined(__FreeBSD__) || defined(__DragonFly__))/defined(__FreeBSD__)/' \
+		${WRKSRC}/common/Linux/LnxHostSys.cpp
+	${REINPLACE_CMD} -e 's|#include <malloc.h>|#include <stdlib.h>|' \
+		${WRKSRC}/common/VectorIntrin.h ${WRKSRC}/pcsx2/GS/Renderers/HW/GSTextureCache.cpp
+MK
+
+# No elfctl here; elfctl.mk adds its hook only for a non-empty ELF_FEATURES.
+mk unset ELF_FEATURES
