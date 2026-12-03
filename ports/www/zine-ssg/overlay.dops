@@ -1,0 +1,11 @@
+port www/zine-ssg
+type port
+reason "DragonFly: take FreeBSD's build.zig and file watcher cases (libinotify)"
+target @any
+
+# build.zig panics on targets it does not list; FreeBSD's patches add
+# .freebsd cases (link libinotify, inotify watcher).
+mk target set dfly-patch <<'MK'
+	${REINPLACE_CMD} -e 's/\.freebsd => /.freebsd, .dragonfly => /' \
+		${WRKSRC}/build.zig ${WRKSRC}/src/cli/serve.zig
+MK
