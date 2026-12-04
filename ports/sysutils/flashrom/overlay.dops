@@ -1,0 +1,7 @@
+port sysutils/flashrom
+type port
+reason "unit tests do not build with cmocka 2.0.4"
+target @any
+
+# tests/unittest_env.h declares _test_malloc & co with an int line.
+mk add MESON_ARGS "-Dtests=disabled"
