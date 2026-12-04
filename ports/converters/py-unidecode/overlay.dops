@@ -1,0 +1,10 @@
+port converters/py-unidecode
+type port
+reason "keep the lowercase package name its consumers depend on"
+target @any
+
+# 1.4.0 renamed the package py*-Unidecode for pep517; consumers ask for
+# py*-unidecode, so build it as 1.3.7 was.
+mk set PORTNAME "unidecode"
+mk set DISTNAME "Unidecode-${DISTVERSION}"
+mk set USE_PYTHON "autoplist concurrent distutils unittest"
