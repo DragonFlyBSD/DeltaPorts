@@ -1,6 +1,6 @@
 port cad/alliance
 type port
-reason "auto-converted from Makefile.DragonFly"
+reason "guessfix; libMlu links libRcn, whose symbols it uses (dragonfly/)"
 target @any
 
 mk add USES "guessfix"
