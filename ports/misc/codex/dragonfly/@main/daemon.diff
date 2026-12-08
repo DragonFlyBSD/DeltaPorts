@@ -1,0 +1,7 @@
+--- a/codex-rs/app-server-daemon/src/prepare_install.rs
++++ b/codex-rs/app-server-daemon/src/prepare_install.rs
+@@ -554,3 +554,4 @@
+ fn platform_target() -> Result<&'static str> {
+     match (std::env::consts::OS, std::env::consts::ARCH) {
++        ("dragonfly", "x86_64") => Ok("x86_64-unknown-dragonfly"),
+         ("macos", "aarch64") => Ok("aarch64-apple-darwin"),
