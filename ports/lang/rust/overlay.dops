@@ -142,3 +142,17 @@ text line-insert-after file distinfo \
 
 # This line's own patches are in dragonfly/@2026Q4/, cut against the 1.98.1
 # source.
+
+# chromium 158's crubit links the compiler crates: install rustc-dev and
+# keep their .rustc metadata. FreeBSD main 07ae368e398f and 2e4ac0d97ff4.
+text replace-once file Makefile \
+     from "rust-std-${_PACKAGE_VERS}-${_RUST_TARGET}\n" \
+     to   "rust-std-${_PACKAGE_VERS}-${_RUST_TARGET} \\\n\t\t\trustc-dev-${_PACKAGE_VERS}-${_RUST_TARGET}\n"
+text replace-once file Makefile \
+     from "_COMPONENTS+=\trustc-dev-${_PACKAGE_VERS}-${_RUST_TARGET} \\\n\t\tmiri-" \
+     to   "_COMPONENTS+=\tmiri-"
+text replace-once file Makefile \
+     from "${XARGS} ${STRIP_CMD}\n" \
+     to   "${XARGS} ${STRIP_CMD} --strip-unneeded\n"
+mk set EXTRACT_AFTER_ARGS "--exclude .github --no-same-owner --no-same-permissions"
+mk bump PORTREVISION
