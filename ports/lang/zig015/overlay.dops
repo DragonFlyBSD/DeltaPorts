@@ -12,7 +12,6 @@ mk add USES "dfly-libcxx:20"
 # -fsingle-threaded builds read it as a plain global, which faulted.
 # lib/libcxx/include/__config: zig sets no libc++ thread API, and __config's
 # OS list has no DragonFly ("No thread API").
-mk bump PORTREVISION
 
 # The bundled libc++ takes FreeBSD's locale code (xlocale, runetype masks)
 # here, as devel/libcxx20's DragonFly patches do; without it strtod_l &
