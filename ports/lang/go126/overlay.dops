@@ -21,4 +21,3 @@ text line-insert-after file distinfo \
 
 # dragonfly/: DragonFly puts the index before flags and addrs in
 # if_msghdr/ifa_msghdr, so net.Interfaces() found none (golang/go#81503).
-mk set PORTREVISION "1"
