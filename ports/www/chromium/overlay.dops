@@ -1,6 +1,6 @@
 port www/chromium
 type port
-reason "DragonFly chromium: libc++ toolchain via the libcxx dport, sandbox/ffmpeg/buildtools setup, GN arg overrides, 156 source patches. Last compat success was 137.0.7151.119."
+reason "DragonFly chromium: libc++ toolchain via the libcxx dport, sandbox/ffmpeg/buildtools setup, GN arg overrides, crubit link flags, source patches. Last compat success was 137.0.7151.119."
 target @any
 
 # avoid PA for now
@@ -32,6 +32,10 @@ RUN_DEPENDS:=	${RUN_DEPENDS:Nvirtual_oss*}
 # re-add it explicitly to the gn extra_ldflags below, which is the only
 # consumer that needs it (chrome.map version script under lld).
 LDFLAGS:=	${LDFLAGS:N-Wl,--undefined-version}
+# crubit links librustc_driver, which the base gcc built; clang's driver
+# would resolve its libstdc++ to gcc80's.
+RUSTFLAGS+=	-C link-arg=-L/usr/lib/${DFLY_BASE_CCVER} \
+		-C link-arg=-Wl,-rpath,/usr/lib/${DFLY_BASE_CCVER}
 MK
 
 # rollup vendors mimalloc-sys2, whose build script runs a cmake install.
@@ -84,6 +88,10 @@ text replace-once file Makefile \
      from "use_custom_libcxx=true" to "use_custom_libcxx=false"
 text replace-once file Makefile \
      from "use_custom_libunwind=true" to "use_custom_libunwind=false"
+# Crubit's rust_api_from_cpp (experimental, off upstream) asserts
+# use_custom_libcxx; cpp_api_from_rust still uses cc_bindings_from_rs.
+text replace-once file Makefile \
+     from "enable_rust_api_from_cpp=true" to "enable_rust_api_from_cpp=false"
 # Upstream passes extra_cxxflags/extra_ldflags into gn but not extra_cflags,
 # so the C half of the tree never saw the port's CFLAGS.
 mk add    GN_ARGS "extra_cflags=\"${CFLAGS}\""
