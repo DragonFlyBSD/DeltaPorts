@@ -3,9 +3,6 @@ type port
 reason "bundled cpu_features has no DragonFly case, so libgraphblas lacked GetX86Info(); take its FreeBSD one (dmesg.boot)"
 target @any
 
-# The installed libgraphblas has GetX86Info() undefined: rebuild it.
-mk bump PORTREVISION
-
 mk target set dfly-patch <<'MK'
 	${REINPLACE_CMD} -e 's/^#if (defined(__freebsd__) || defined(__FreeBSD__))$$/#if (defined(__freebsd__) || defined(__FreeBSD__) || defined(__DragonFly__))/' \
 		${BUILD_WRKSRC}/cpu_features/include/cpu_features_macros.h
