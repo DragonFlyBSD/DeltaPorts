@@ -3,8 +3,6 @@ type port
 reason "no OpenMP (dragonfly/); gmake; DragonFly in metainfo.yaml"
 target @any
 
-# Built with gcc, as its gcc-built consumers expect (libstdc++).
-mk bump PORTREVISION
 mk add USES "gmake"
 mk target set dfly-patch <<'MK1'
 	${REINPLACE_CMD} -e 's/^.*\- name: FreeBSD/&\n    - name: DragonFly/g' \
