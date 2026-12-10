@@ -3,9 +3,6 @@ type port
 reason "drop the host headers fixincludes copied into include-fixed, but keep gcc's own limits.h and syslimits.h (newlib needs ULONG_MAX & co.)"
 target @any
 
-# Earlier packages lack include-fixed/limits.h: rebuild.
-mk bump PORTREVISION
-
 mk add PLIST_FILES "lib/gcc/%%GCC_TARGET%%/%%GCC_VERSION%%/include-fixed/README"
 
 mk target set dfly-install <<'MK'
