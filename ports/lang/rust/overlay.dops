@@ -155,4 +155,3 @@ text replace-once file Makefile \
      from "${XARGS} ${STRIP_CMD}\n" \
      to   "${XARGS} ${STRIP_CMD} --strip-unneeded\n"
 mk set EXTRACT_AFTER_ARGS "--exclude .github --no-same-owner --no-same-permissions"
-mk bump PORTREVISION
