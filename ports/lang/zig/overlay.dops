@@ -29,4 +29,3 @@ mk add USES "dfly-libcxx:21"
 # lib/libcxx/include/__config: zig sets no libc++ thread API, and __config's
 # OS list has no DragonFly ("No thread API"). dfly-patch: the bundled libc++
 # takes FreeBSD's locale code here, as devel/libcxx20's patches do.
-mk bump PORTREVISION
