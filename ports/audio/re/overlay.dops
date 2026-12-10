@@ -9,7 +9,4 @@ reason "auto-converted from compat (Makefile.DragonFly + dragonfly/)"
 # dragonfly/@2026Q4, @main: patch-CMakeLists.txt. re-config.cmake defines
 # HAVE_ROUTE_LIST on every UNIX, but only Darwin, FreeBSD and OpenBSD build
 # src/net/bsd/brt.c, so libre.so had net_rt_list undefined and baresip
-# failed to link. Bump PORTREVISION so the package is rebuilt.
-target @2026Q4,@main
-
-mk bump PORTREVISION
+# failed to link.
