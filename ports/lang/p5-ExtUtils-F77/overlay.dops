@@ -3,5 +3,3 @@ type port
 reason "F77.pm has a FreeBSD configuration (gfortran, set to FC by the port) but none for DragonFly, so users fell back to a nonexistent f77; use the FreeBSD one (dragonfly/)"
 target @any
 
-# Installed F77.pm changes: rebuild.
-mk bump PORTREVISION
