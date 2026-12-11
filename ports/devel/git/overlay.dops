@@ -4,9 +4,9 @@ reason "DragonFly: filter P4/PERFORCE from OPTIONS_DEFAULT, exclude for lite fla
 target @any
 
 mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NP4:NPERFORCE}"
-mk block set condition "${FLAVOR:U} == lite" <<'MK'
-OPTIONS_EXCLUDE+=	PERFORCE SUBTREE
-MK
+text line-insert-after file Makefile \
+     anchor ". if ${FLAVOR:U} == lite" \
+     line   "OPTIONS_EXCLUDE+=\tPERFORCE SUBTREE"
 mk target set dfly-install <<'MK'
 .if ${SUBPORT:Mcvs}
 	${SED} -i '' -e "s@/usr/bin/perl@${LOCALBASE}/bin/perl@g" \
