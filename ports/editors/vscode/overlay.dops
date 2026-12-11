@@ -33,6 +33,15 @@ mk target set dfly-patch <<'MK'
 	@${CHMOD} 755 ${WRKDIR}/dfly-bin/cc ${WRKDIR}/dfly-bin/c++
 	@${RM} -r ${WRKSRC}/build/node_modules/esbuild
 	@${CP} -Rp ${WRKSRC}/extensions/node_modules/esbuild ${WRKSRC}/build/node_modules/esbuild
+	# esbuild refuses a binary of another version: give the npm copies devel/esbuild's.
+	@v=$$(${MAKE} -C ${PORTSDIR}/devel/esbuild -V DISTVERSION); \
+	for d in $$(${FIND} ${WRKSRC} -type d -path '*/node_modules/esbuild'); do \
+		o=$$(${SED} -n 's/^  "version": "\(.*\)",$$/\1/p' $$d/package.json); \
+		[ -n "$$o" -a "$$o" != "$$v" ] || continue; \
+		for f in lib/main.js install.js bin/esbuild; do \
+			[ ! -f $$d/$$f ] || ${SED} -i '' "s/$$o/$$v/g" $$d/$$f; \
+		done; \
+	done
 MK
 
 # Electron's node reports dragonfly and looks ripgrep up by that name.
