@@ -4,8 +4,7 @@ reason "node-pty picks termios.h and libutil.h by __FreeBSD__ only; npm's freebs
 target @any
 
 # node22 reports itself as freebsd, so the build picks npm's freebsd-x64
-# binaries: devel/esbuild (0.28.1, the extensions' version; build/ gets their
-# esbuild package to match) and lang/typescript-go's tsc replace them, as in
+# binaries: devel/esbuild and lang/typescript-go's tsc replace them, as in
 # editors/vscode. ci/lib.sh builds its target from uname and the
 # environment's ARCH (dragonfly-x86_64, no such gulp task); use FreeBSD's.
 mk block set condition "1" <<'MK'
@@ -20,6 +19,15 @@ mk target set dfly-patch <<'MK'
 		${WRKSRC}/lib/vscode/node_modules/node-pty/src/unix/pty.cc
 	${RM} -r ${WRKSRC}/lib/vscode/build/node_modules/esbuild
 	${CP} -Rp ${WRKSRC}/lib/vscode/extensions/node_modules/esbuild ${WRKSRC}/lib/vscode/build/node_modules/esbuild
+	# esbuild refuses a binary of another version: give the npm copies devel/esbuild's.
+	v=$$(${MAKE} -C ${PORTSDIR}/devel/esbuild -V DISTVERSION); \
+	for d in $$(${FIND} ${WRKSRC}/lib/vscode -type d -path '*/node_modules/esbuild'); do \
+		o=$$(${SED} -n 's/^  "version": "\(.*\)",$$/\1/p' $$d/package.json); \
+		[ -n "$$o" -a "$$o" != "$$v" ] || continue; \
+		for f in lib/main.js install.js bin/esbuild; do \
+			[ ! -f $$d/$$f ] || ${SED} -i '' "s/$$o/$$v/g" $$d/$$f; \
+		done; \
+	done
 MK
 
 mk target set pre-build <<'MK'
