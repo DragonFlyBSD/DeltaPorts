@@ -1,6 +1,60 @@
 port misc/codex
 type port
-reason "opt into cargo:extra for the aws-lc-sys getentropy() patch"
-target @any
+reason "Build Codex and its V8 host on DragonFly; use cargo:extra on 2026Q4"
+target @2026Q4
 
 mk eval USES "${USES:S/cargo/cargo:extra/}"
+
+target @main
+
+# Build V8 with LLVM libc++ and use the system Rust toolchain.
+mk set USES "cargo llvm:19,build ninja:build python:build shebangfix ssl pkgconfig"
+mk unset USE_GNOME
+mk unset LIB_DEPENDS
+mk set BUILD_DEPENDS "gn:devel/gn protoc:devel/protobuf ${LOCALBASE}/llvm19/libcxx/lib/libc++.so:devel/libcxx19 rust>=1.99.0:lang/rust"
+mk add FETCH_DEPENDS "${LOCALBASE}/bin/bsdtar:archivers/libarchive"
+mk set ONLY_FOR_ARCHS "amd64"
+mk set CARGO_TARGET_DIR "${WRKDIR}/target"
+mk set CARGO_BUILDDEP "no"
+mk set CARGO_BUILD "no"
+mk set CARGO_INSTALL "no"
+mk set CARGO_CONFIGURE "no"
+mk set FETCH_CMD "${SH} ${DFLY_PATCHDIR}/fetch-wrapper.sh"
+mk unset CARGO_ENV
+mk add CARGO_ENV OPENSSL_NO_VENDOR=1
+mk set BINARY_ALIAS "python3=${PYTHON_CMD} cc=clang19 c++=clang++19 ar=llvm-ar19 nm=llvm-nm19 ld=ld.lld19"
+mk add PLIST_FILES libexec/codex/bin/codex
+mk add PLIST_FILES libexec/codex/bin/codex-code-mode-host
+mk add PLIST_FILES libexec/codex/bin/codex-responses-api-proxy
+mk add PLIST_FILES libexec/codex/codex-package.json
+mk add PLIST_FILES libexec/codex/codex-path/rg
+text replace-once file Makefile from "PATCHDIR=${PATCHDIR}/mxc-sdk" to "PATCHDIR=${DFLY_PATCHDIR}/mxc-sdk"
+text replace-once file Makefile from "${CARGO_TARGET_DIR}/*/${PORTNAME} completion" to "${CARGO_TARGET_DIR}/x86_64-unknown-dragonfly/release/${PORTNAME} completion"
+
+mk target set dfly-patch <<'MK'
+	@cd ${WRKSRC_crate_v8} && for p in ${DFLY_PATCHDIR}/v8-patch-*; do ${PATCH} -s -f -p0 < $$p || exit 1; done
+	@cd ${WRKSRC_crate_v8} && ${PATCH} -s -f -p1 < ${DFLY_PATCHDIR}/v8-dragonfly.diff
+	@cd ${WRKSRC} && for p in codex codex-apply-patch codex-dragonfly-restricted daemon; do ${PATCH} -s -f -p1 < ${DFLY_PATCHDIR}/$$p.diff || exit 1; done
+	@cd ${CARGO_VENDOR_DIR}/dns-lookup-3.0.1 && ${PATCH} -s -f -p1 < ${DFLY_PATCHDIR}/dns-lookup-3.0.1.diff
+	@cd ${CARGO_VENDOR_DIR}/quinn-udp-0.5.16 && ${PATCH} -s -f -p1 < ${DFLY_PATCHDIR}/quinn-udp-0.5.16.diff
+	@${REINPLACE_CMD} 's/version = "0.0.0"/version = "${DISTVERSION}"/g' ${CARGO_CARGOTOML} ${CARGO_CARGOLOCK}
+MK
+
+mk target set do-configure <<'MK'
+	@${PYTHON_CMD} ${DFLY_PATCHDIR}/vendor.py ${CARGO_CARGOLOCK} ${CARGO_VENDOR_DIR} ${WRKDIR}
+MK
+
+mk target set do-build <<'MK'
+	@${INSTALL_SCRIPT} ${DFLY_PATCHDIR}/gn-local ${WRKDIR}/gn-local
+	@cd ${BUILD_WRKSRC} && ${SETENV} work=${WRKDIR} LOCALBASE=${LOCALBASE} CARGO=${CARGO} RUSTC=${RUSTC} V8_SOURCE=${WRKSRC_crate_v8} CARGO_BUILD_JOBS=${MAKE_JOBS_NUMBER} ${SH} ${DFLY_PATCHDIR}/build.sh
+MK
+
+text replace-once file Makefile from "${CARGO_TARGET_DIR}/*/${prog}" to "${CARGO_TARGET_DIR}/x86_64-unknown-dragonfly/release/${prog}"
+text replace-once file Makefile from "${STAGEDIR}${PREFIX}/bin" to "${STAGEDIR}${PREFIX}/libexec/codex/bin"
+mk target set pre-install <<'MK'
+	@${MKDIR} ${STAGEDIR}${PREFIX}/libexec/codex/bin ${STAGEDIR}${PREFIX}/libexec/codex/codex-path
+	@for prog in ${PLIST_FILES:Mbin/*:T}; do ${LN} -s ../libexec/codex/bin/$$prog ${STAGEDIR}${PREFIX}/bin/$$prog || exit 1; done
+	@${ECHO_CMD} '{"version":"${DISTVERSION}","target":"x86_64-unknown-dragonfly","entrypoint":"bin/codex"}' > ${STAGEDIR}${PREFIX}/libexec/codex/codex-package.json
+	@${PRINTF} '%s\n' '#!/bin/sh' 'exec ${LOCALBASE}/bin/rg "$$@"' > ${STAGEDIR}${PREFIX}/libexec/codex/codex-path/rg
+	@${CHMOD} 755 ${STAGEDIR}${PREFIX}/libexec/codex/codex-path/rg
+MK
