@@ -113,7 +113,7 @@ text replace-once file Makefile \
      to   "${LN} -sf ${LOCALBASE}/bin/esbuild ${WRKSRC}/third_party/devtools-frontend/src/third_party/esbuild/esbuild"
 text line-insert-after file distinfo \
      anchor "SIZE (electron/esbuild-freebsd-x64-0.25.1.tgz) = 4343765" \
-     line   "SHA256 (electron/evanw-esbuild-v0.28.1_GH0.tar.gz) = 65c756fa87d43178ac4a5242454c2bd0fde325f8ecf77997f8fa4b88f94d5cd2"
+     line   "SHA256 (electron/evanw-esbuild-v0.28.2_GH0.tar.gz) = 300162f899361d9f0263065f8728ef9086dcfc1a3d36bcbc4e0abe5de9c58bf8"
 text line-insert-after file distinfo \
-     anchor "SHA256 (electron/evanw-esbuild-v0.28.1_GH0.tar.gz) = 65c756fa87d43178ac4a5242454c2bd0fde325f8ecf77997f8fa4b88f94d5cd2" \
-     line   "SIZE (electron/evanw-esbuild-v0.28.1_GH0.tar.gz) = 1997481"
+     anchor "SHA256 (electron/evanw-esbuild-v0.28.2_GH0.tar.gz) = 300162f899361d9f0263065f8728ef9086dcfc1a3d36bcbc4e0abe5de9c58bf8" \
+     line   "SIZE (electron/evanw-esbuild-v0.28.2_GH0.tar.gz) = 2008796"
