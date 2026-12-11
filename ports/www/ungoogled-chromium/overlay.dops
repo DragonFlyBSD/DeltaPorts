@@ -1,14 +1,12 @@
 port www/ungoogled-chromium
 type port
-reason "DragonFly ungoogled-chromium: chromium 151's libc++ toolchain, sandbox/ffmpeg/buildtools setup, GN arg overrides and source patches"
+reason "DragonFly ungoogled-chromium: www/chromium's ops and dragonfly/ patches (libc++ via the libcxx dport, sandbox/ffmpeg/buildtools setup, GN arg overrides, crubit link flags)"
 target @any
 
-# The same 151 sources as www/chromium on 2026Q3 (151.0.7922.137), where
-# DragonFly built it; the ops and the dragonfly/ patches are that
-# chromium overlay's. ungoogled applies its own patch series and the
-# domain substitution in pre-patch, before files/ and dragonfly/. The
-# port has no rollup or cargo build, so chromium's rollup patch, cargo
-# LDFLAGS filter, stray-stage cleanup and LTO_UNSAFE are not carried over.
+# The same 158 sources as www/chromium; ungoogled applies its own patch
+# series and the domain substitution in pre-patch, before files/ and
+# dragonfly/. It has no rollup build, so chromium's stray-stage cleanup
+# is not carried over.
 
 # avoid PA for now
 mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NPULSEAUDIO}"
@@ -28,6 +26,17 @@ LIB_DEPENDS+=  	libc++.so.1:devel/libcxx${LLVM_DEFAULT}
 
 # we don't support libcuse so no audio/virtual_oss
 RUN_DEPENDS:=	${RUN_DEPENDS:Nvirtual_oss*}
+# Cargo forwards every LDFLAGS token to rustc as -C link-args, but rustc on
+# DragonFly links with cc -fuse-ld=bfd (binutils 2.34), which rejects the
+# lld-only -Wl,--undefined-version that Uses/qt.mk puts in LDFLAGS for the
+# main (lld) link. Drop that one token from LDFLAGS for every consumer and
+# re-add it explicitly to the gn extra_ldflags below, which is the only
+# consumer that needs it (chrome.map version script under lld).
+LDFLAGS:=	${LDFLAGS:N-Wl,--undefined-version}
+# crubit links librustc_driver, which the base gcc built; clang's driver
+# would resolve its libstdc++ to gcc80's.
+RUSTFLAGS+=	-C link-arg=-L/usr/lib/${DFLY_BASE_CCVER} \
+		-C link-arg=-Wl,-rpath,/usr/lib/${DFLY_BASE_CCVER}
 MK
 
 mk target set dfly-patch <<'MK'
@@ -72,6 +81,10 @@ text replace-once file Makefile \
      from "use_custom_libcxx=true" to "use_custom_libcxx=false"
 text replace-once file Makefile \
      from "use_custom_libunwind=true" to "use_custom_libunwind=false"
+# Crubit's rust_api_from_cpp (experimental, off upstream) asserts
+# use_custom_libcxx; cpp_api_from_rust still uses cc_bindings_from_rs.
+text replace-once file Makefile \
+     from "enable_rust_api_from_cpp=true" to "enable_rust_api_from_cpp=false"
 # Upstream passes extra_cxxflags/extra_ldflags into gn but not extra_cflags,
 # so the C half of the tree never saw the port's CFLAGS.
 mk add    GN_ARGS "extra_cflags=\"${CFLAGS}\""
@@ -101,6 +114,12 @@ mk set FFMPEG_CDIR "${WRKSRC}/third_party/ffmpeg/chromium/config/${FFMPEG_BRAND}
 text replace-once file Makefile \
      from "scripts/build_ffmpeg.py freebsd ${FFMPEG_TARGET}" \
      to   "scripts/build_ffmpeg.py dragonfly ${FFMPEG_TARGET}"
+# LDFLAGS above lost -Wl,--undefined-version to the cargo filter; the main
+# lld link still wants it (see comment at the filter).
+text replace-once file Makefile \
+     from "extra_ldflags=\"${LDFLAGS}\"" \
+     to   "extra_ldflags=\"${LDFLAGS} -Wl,--undefined-version\""
+
 # The gn bootstrap runs its own compiler probes and does not inherit the
 # port's flags from CONFIGURE_ENV alone.
 text replace-once file Makefile \
@@ -132,7 +151,39 @@ text replace-once file Makefile \
      from "${LN} -sf /usr/bin/strip ${WRKSRC}/buildtools/freebsd/strip" \
      to   "${LN} -sf /usr/bin/strip ${WRKSRC}/buildtools/${OPSYS:tl}/strip"
 
+# dri.pc belongs to graphics/mesa-dri in the locked 21.3.9 mesa split;
+# mesa-libs @comments it out of its plist. Upstream chromium targets
+# mesa 26, where mesa-libs ships it.
+text replace-once file Makefile \
+     from "${LOCALBASE}/libdata/pkgconfig/dri.pc:graphics/mesa-libs" \
+     to   "${LOCALBASE}/libdata/pkgconfig/dri.pc:graphics/mesa-dri"
+
 # security/krb5 does not build shared on DragonFly and the HEIMDAL_BASE
 # alternative wants /usr/lib/libkrb5.so, which base does not ship.
 mk eval OPTIONS_DEFAULT "${OPTIONS_DEFAULT:NKERBEROS}"
 
+# USES=cargo sets WITH_LTO=yes and our Features/lto.mk diff routes DragonFly
+# cargo ports into the raw -flto=thin branch, so every sub-build that links
+# with the default linker (base ld.gold, no LLVMgold plugin) gets bitcode it
+# cannot read -- the gn bootstrap, and the CMake probes of cargo crates like
+# libmimalloc-sys2. The port's own LTO option is off (use_thin_lto=false), so
+# the feature is forcing LTO the port did not ask for. Refuse it port-wide.
+mk set LTO_UNSAFE "yes" on-missing noop
+
+# The source patches in dragonfly/ were split out of the former
+# monolithic dragonfly/patch-all.
+
+# 156: dragonfly/@2026Q4 and @main carry the patches cut against 156's
+# sources (Python indented with four spaces, abseil, gn, and
+# udp_socket_posix.cc's recvmmsg/UDP GRO paths, which DragonFly is kept off).
+# 156 also picks the tsc binary by host OS (third_party/typescript and
+# devtools-frontend, in gn and in Python); FreeBSD maps its own name to
+# the linux-amd64 slot and the @2026Q4/@main patches add DragonFly.
+# ui/webui/webui_features.gni grew enable_webui_history beside
+# enable_webui_ntp; the @2026Q4/@main copy adds DragonFly to both, or
+# //chrome/browser/ui lists webui/history in allow_circular_includes_from
+# without the dep and gn gen stops ("Label not in deps").
+# dragonfly/@2026Q4,@main/patch-v8_BUILD.gn-metagen: V8 156's metagen parses
+# with libclang using the flags `gn desc` reports; the libcxx dport include
+# dir arrives only via extra_cxxflags, so pass -nostdinc++ and -isystem it
+# with --extra-flag (named apart from the flat patch-v8_BUILD.gn).
