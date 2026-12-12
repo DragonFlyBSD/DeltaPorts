@@ -1,0 +1,6 @@
+port misc/py-paddlepaddle
+type port
+reason "not ported: FreeBSD's patches test for FreeBSD in about 30 places"
+target @any
+
+mk set DFLY_UNMAINTAINED "yes"

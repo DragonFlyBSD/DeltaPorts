@@ -1,0 +1,6 @@
+port games/CWR-CE
+type port
+reason "wants curl's CMake config, which curl does not install; useless without the commercial game data"
+target @any
+
+mk set DFLY_UNMAINTAINED "yes"

@@ -1,0 +1,6 @@
+port www/ladybird
+type port
+reason "FreeBSD's port is a May 2024 snapshot of a fast-moving browser; its code generator fails here"
+target @any
+
+mk set DFLY_UNMAINTAINED "yes"
