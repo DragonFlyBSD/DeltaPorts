@@ -1,0 +1,6 @@
+port net/bone-utils
+type port
+reason "netgraph tools for FreeBSD's bone kernel modules, built with FreeBSD's share/mk"
+target @any
+
+mk set IGNORE "FreeBSD specific: tools for the bone kmods"

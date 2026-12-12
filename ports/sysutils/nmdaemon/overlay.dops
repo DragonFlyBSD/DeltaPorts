@@ -1,0 +1,6 @@
+port sysutils/nmdaemon
+type port
+reason "FreeBSD network manager; needs FreeBSD's base lib80211"
+target @any
+
+mk set IGNORE "FreeBSD specific: needs base lib80211"

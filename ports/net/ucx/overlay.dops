@@ -1,0 +1,6 @@
+port net/ucx
+type port
+reason "FreeBSD's port links libprocstat and its patches use procstat/kinfo"
+target @any
+
+mk set IGNORE "FreeBSD specific: needs libprocstat"

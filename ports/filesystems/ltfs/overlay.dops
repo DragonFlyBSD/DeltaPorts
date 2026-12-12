@@ -1,0 +1,6 @@
+port filesystems/ltfs
+type port
+reason "needs FreeBSD's base libmt (tape status library)"
+target @any
+
+mk set IGNORE "FreeBSD specific: needs base libmt"
