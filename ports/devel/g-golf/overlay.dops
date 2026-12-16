@@ -1,0 +1,8 @@
+port devel/g-golf
+type port
+reason "guile 3.0.11 dropped the (system foreign) internals 0.8.0-a.5 uses"
+target @any
+
+# dragonfly/: union.scm and bytevector.scm take align, *readers* and
+# *writers* from (system foreign); 3.0.11 made align a macro and dropped
+# the alists. Use g-golf 0.8.7's own definitions. FreeBSD is hit too.
