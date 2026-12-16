@@ -9,3 +9,7 @@ reason "DragonFly: give the vendored awnumar/memcall a DragonFly backend (dragon
 # dragonfly/@<line>/patch-commands_readhome.go: FreeBSD's patch adds
 # freebsd to ReadHome()'s build tag (linux, darwin); add dragonfly too, or
 # main.go's ReadHome is undefined.
+
+# go.mod wants go 1.26.0 but names toolchain go1.27.3; GOTOOLCHAIN=auto
+# then tries to download it and the offline build stops.
+mk add GO_ENV "GOTOOLCHAIN=local"
