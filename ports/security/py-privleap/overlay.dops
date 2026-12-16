@@ -1,0 +1,10 @@
+port security/py-privleap
+type port
+reason "2026Q4 took 7.2-1 without the plist change main made in 7.1-1"
+target @2026Q4
+
+# Since 7.1 etc/privleap/conf.d ships only README.txt; privleap.conf moved
+# to usr/lib (FreeBSD main 930789a27ea5, not merged to 2026Q4).
+text replace-once file pkg-plist \
+     from "%%ETCDIR%%/conf.d/privleap.conf" \
+     to   "%%ETCDIR%%/conf.d/README.txt"
