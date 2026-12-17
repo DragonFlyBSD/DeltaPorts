@@ -1,14 +1,7 @@
 port devel/arm-none-eabi-gcc
 type port
-reason "drop the host headers fixincludes copied into include-fixed, but keep gcc's own limits.h and syslimits.h (newlib needs ULONG_MAX & co.)"
+reason "plist without the host headers the master's dfly-install drops from include-fixed"
 target @any
-
-mk add PLIST_FILES "lib/gcc/%%GCC_TARGET%%/%%GCC_VERSION%%/include-fixed/README"
-
-mk target set dfly-install <<'MK'
-	${FIND} ${STAGEDIR}${LOCALBASE}/lib/gcc/${GCC_TARGET}/${PORTVERSION}/include-fixed \
-		-name '*.h' ! -name limits.h ! -name syslimits.h -print -delete
-MK
 
 text line-remove file pkg-plist exact "lib/gcc/%%GCC_TARGET%%/%%GCC_VERSION%%/include-fixed/README" on-missing noop
 text line-remove file pkg-plist exact "lib/gcc/%%GCC_TARGET%%/%%GCC_VERSION%%/include-fixed/stddef.h" on-missing noop
