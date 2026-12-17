@@ -5,6 +5,5 @@ target @any
 
 mk eval USES "${USES:S/cargo/cargo:extra/}"
 
-# extra-notify-8.2.0: notify gates its kqueue and mio
-# dependencies on target_os = "dragonflybsd", so the kqueue backend it builds
-# for dragonfly cannot import them.
+# cargo:extra patches notify, which gates kqueue and mio on
+# target_os = "dragonflybsd", and libc, which lacks MNT_WAIT (used by trash).
