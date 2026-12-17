@@ -4,3 +4,5 @@ reason "auto-converted from compat (fragment + diffs/)"
 target @any
 
 # DPorts master's copy has had this overlay's edits since 91731d0e53e.
+# Its Makefile carries the dfly-patch that Makefile.DragonFly repeats.
+file remove Makefile.DragonFly on-missing noop
