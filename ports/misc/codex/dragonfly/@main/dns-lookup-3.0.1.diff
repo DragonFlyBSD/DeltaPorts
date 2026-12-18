@@ -1,0 +1,32 @@
+--- a/src/err.rs
++++ b/src/err.rs
+@@ -112,8 +112,10 @@
+             c::EAI_MEMORY => LookupErrorKind::Memory,
+             c::EAI_NONAME => LookupErrorKind::NoName,
+             // FreeBSD has no EAI_NODATA, so don't match it on that platform.
+-            #[cfg(not(any(target_os = "freebsd", target_os = "emscripten")))]
++            #[cfg(not(any(target_os = "freebsd", target_os = "dragonfly", target_os = "emscripten")))]
+             c::EAI_NODATA => LookupErrorKind::NoData,
++            #[cfg(target_os = "dragonfly")]
++            7 => LookupErrorKind::NoData, // EAI_NODATA in DragonFly netdb.h
+             c::EAI_SERVICE => LookupErrorKind::Service,
+             c::EAI_SOCKTYPE => LookupErrorKind::Socktype,
+             c::EAI_SYSTEM => LookupErrorKind::System,
+--- a/src/lookup.rs
++++ b/src/lookup.rs
+@@ -2,7 +2,14 @@
+ use std::net::IpAddr;
+ use std::str;
+ 
+-#[cfg(unix)]
++#[cfg(target_os = "dragonfly")]
++use libc::SOCK_STREAM;
++// DragonFly netdb.h constants missing from libc 0.2.186.
++#[cfg(target_os = "dragonfly")]
++const NI_NAMEREQD: i32 = 4;
++#[cfg(target_os = "dragonfly")]
++const NI_NUMERICSERV: i32 = 8;
++#[cfg(all(unix, not(target_os = "dragonfly")))]
+ use libc::{NI_NAMEREQD, NI_NUMERICSERV, SOCK_STREAM};
+ 
+ #[cfg(windows)]

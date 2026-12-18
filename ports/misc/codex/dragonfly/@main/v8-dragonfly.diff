@@ -1,0 +1,69 @@
+--- a/third_party/libc++/src/include/__configuration/namespace.h
++++ b/third_party/libc++/src/include/__configuration/namespace.h
+@@ -50,7 +50,6 @@
+   _LIBCPP_PUSH_ABI_PRAGMA_DIAGNOSTICS                                                                                  \
+   _Pragma(_LIBCPP_TOSTRING(clang attribute _LibcxxExplicitABIAnnotations.push(                                         \
+       __attribute__((__exclude_from_explicit_instantiation__,                                                          \
+-                     __visibility__("hidden"),                                                                         \
+                      __abi_tag__(_LIBCPP_TOSTRING(_LIBCPP_ODR_SIGNATURE)))),                                           \
+       apply_to = function))) _LIBCPP_POP_ABI_PRAGMA_DIAGNOSTICS
+ 
+--- a/third_party/libc++/src/include/__locale
++++ b/third_party/libc++/src/include/__locale
+@@ -355,10 +355,10 @@
+   static const mask __regex_word = 0x4000; // 0x8000 and 0x0100 and 0x00ff are used
+ #    define _LIBCPP_CTYPE_MASK_IS_COMPOSITE_PRINT
+ #    define _LIBCPP_CTYPE_MASK_IS_COMPOSITE_ALPHA
+-#  elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__)
++#  elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__)
+ #    ifdef __APPLE__
+   typedef uint32_t mask;
+-#    elif defined(__FreeBSD__)
++#    elif defined(__FreeBSD__) || defined(__DragonFly__)
+   typedef unsigned long mask;
+ #    elif defined(__NetBSD__)
+   typedef unsigned short mask;
+--- a/third_party/libc++/src/include/__locale_dir/locale_base_api.h
++++ b/third_party/libc++/src/include/__locale_dir/locale_base_api.h
+@@ -108,7 +108,7 @@
+ 
+ #  if defined(__APPLE__)
+ #    include <__locale_dir/support/apple.h>
+-#  elif defined(__FreeBSD__)
++#  elif defined(__FreeBSD__) || defined(__DragonFly__)
+ #    include <__locale_dir/support/freebsd.h>
+ #  elif defined(__NetBSD__)
+ #    include <__locale_dir/support/netbsd.h>
+--- a/third_party/libc++/src/src/locale.cpp
++++ b/third_party/libc++/src/src/locale.cpp
+@@ -899,7 +899,7 @@
+ }
+ #else
+ const ctype<char>::mask* ctype<char>::classic_table() noexcept {
+-#  if defined(__APPLE__) || defined(__FreeBSD__)
++#  if defined(__APPLE__) || defined(__FreeBSD__) || defined(__DragonFly__)
+   return _DefaultRuneLocale.__runetype;
+ #  elif defined(__NetBSD__)
+   return _C_ctype_tab_ + 1;
+--- a/third_party/abseil-cpp/absl/base/config.h
++++ b/third_party/abseil-cpp/absl/base/config.h
+@@ -374,7 +374,7 @@
+ // POSIX.1-2001.
+ #ifdef ABSL_HAVE_MMAP
+ #error ABSL_HAVE_MMAP cannot be directly set
+-#elif defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) || \
++#elif defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__DragonFly__) || \
+     defined(_AIX) || defined(__ros__) || defined(__asmjs__) ||            \
+     defined(__EMSCRIPTEN__) || defined(__Fuchsia__) || defined(__sun) ||  \
+     defined(__myriad2__) || defined(__HAIKU__) || defined(__OpenBSD__) || \
+--- a/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_format.cc
++++ b/third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_format.cc
+@@ -21,7 +21,7 @@
+ #endif
+ 
+ #if HAS_STRPTIME
+-#if !defined(_XOPEN_SOURCE) && !defined(__FreeBSD__) && !defined(__OpenBSD__)
++#if !defined(_XOPEN_SOURCE) && !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__DragonFly__)
+ #define _XOPEN_SOURCE 500  // Exposes definitions for SUSv2 (UNIX 98).
+ #endif
+ #endif

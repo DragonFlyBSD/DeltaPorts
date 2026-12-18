@@ -1,0 +1,23 @@
+--- a/codex-rs/core/src/tools/runtimes/apply_patch_tests.rs
++++ b/codex-rs/core/src/tools/runtimes/apply_patch_tests.rs
+@@ -51,7 +51,7 @@
+     )
+ }
+ 
+-#[cfg(any(target_os = "freebsd", target_os = "openbsd"))]
++#[cfg(any(target_os = "freebsd", target_os = "openbsd", target_os = "dragonfly"))]
+ #[tokio::test]
+ async fn local_bsd_omits_unenforceable_apply_patch_sandbox() {
+     let environment = test_turn_environment(codex_exec_server::LOCAL_ENVIRONMENT_ID);
+--- a/codex-rs/core/src/tools/handlers/apply_patch.rs
++++ b/codex-rs/core/src/tools/handlers/apply_patch.rs
+@@ -68,8 +68,8 @@
+     environment: &TurnEnvironment,
+     sandbox: Option<&'a FileSystemSandboxContext>,
+ ) -> Option<&'a FileSystemSandboxContext> {
+-    if cfg!(any(target_os = "openbsd", target_os = "freebsd"))
++    if cfg!(any(target_os = "openbsd", target_os = "freebsd", target_os = "dragonfly"))
+         && !environment.environment().is_remote()
+         && environment
+             .permission_profile_with_workspace_roots()
+             .file_system_sandbox_policy()
