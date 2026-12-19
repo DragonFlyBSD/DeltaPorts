@@ -1,0 +1,9 @@
+port mail/filtermail
+type port
+reason "shipped scanners from flex 2.6.4 don't link against base FlexLexer.h from flex 2.7"
+target @any
+
+# The build regenerates them with the base flex.
+mk target set dfly-patch <<'MK'
+	${RM} ${WRKSRC}/src/rcfile.cc ${WRKSRC}/src/rfc822.cc
+MK
