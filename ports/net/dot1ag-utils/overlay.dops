@@ -1,7 +1,9 @@
 port net/dot1ag-utils
 type port
-reason "gcc's stringop-truncation under the build's -Werror"
+reason "gcc's stringop-truncation and libpcap 1.11's unused-result under the build's -Werror"
 target @any
 
-# The build has -Werror; gcc flags the strncpy calls.
+# The build has -Werror; gcc flags the strncpy calls and the pcap calls
+# whose results are ignored.
 mk add CFLAGS "-Wno-error=stringop-truncation"
+mk add CFLAGS "-Wno-error=unused-result"
