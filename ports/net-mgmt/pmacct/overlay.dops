@@ -5,5 +5,5 @@ target @any
 
 mk block set condition "1" <<'MK'
 CFLAGS+=	-Wno-format-truncation -Wno-stringop-truncation -Wno-maybe-uninitialized \
-		-Wno-array-bounds
+		-Wno-array-bounds -Wno-unused-result -Wno-deprecated-declarations
 MK
