@@ -109,8 +109,7 @@
  	source->func = func;
  	source->fd = fd;
 +	add_source(loop, &source->base, mask, data);
- 
--	return add_source(loop, &source->base, mask, data);
++
 +	if (source->base.fd < 0) {
 +		fprintf(stderr, "Could not add source\n: %s\n",
 +		        strerror(errno));
@@ -137,7 +136,8 @@
 +		free(source);
 +		return NULL;
 +	}
-+
+ 
+-	return add_source(loop, &source->base, mask, data);
 +	return &source->base;
  }
  
@@ -182,7 +182,7 @@
  	return 0;
  }
  
-@@ -258,25 +276,47 @@
+@@ -258,25 +276,55 @@
  }
  
  static int
@@ -197,27 +197,35 @@
 +	time_t diff_sec;
 +	long diff_nsec;
 +	long rel_deadline;  /* msec */
++
++	if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
++		return -1;
  
 -	its.it_interval.tv_sec = 0;
 -	its.it_interval.tv_nsec = 0;
 -	its.it_value = deadline;
 -	return timerfd_settime(timerfd, TFD_TIMER_ABSTIME, &its, NULL);
-+	if (clock_gettime(CLOCK_MONOTONIC, &now) == -1)
-+		return -1;
++	if (!time_lt(now, deadline)) {
++		/*
++		 * The deadline has already passed (e.g. the kqueue timer
++		 * fired a tick early and the deadline was reached before we
++		 * got here). Fire as soon as possible rather than failing,
++		 * which would leave the loop's timer unarmed.
++		 */
++		rel_deadline = 1;
++	} else {
++		diff_sec = deadline.tv_sec - now.tv_sec;
++		diff_nsec = deadline.tv_nsec - now.tv_nsec;
++		if (diff_nsec < 0) {
++			diff_sec--;
++			diff_nsec += 1000000000L;
++		}
 +
-+	if (!time_lt(now, deadline))
-+		return -1;
-+
-+	diff_sec = deadline.tv_sec - now.tv_sec;
-+	diff_nsec = deadline.tv_nsec - now.tv_nsec;
-+	if (diff_nsec < 0) {
-+		diff_sec--;
-+		diff_nsec += 1000000000L;
++		/* Round up so the kqueue timer is never armed early. */
++		rel_deadline = (long) ((diff_sec * 1000) + (diff_nsec / 1000000));
++		if ((diff_nsec % 1000000) != 0)
++			rel_deadline++;
 +	}
-+
-+	rel_deadline = (long) ((diff_sec * 1000) + (diff_nsec / 1000000));
-+	if ((diff_nsec % 1000000) > 499999)
-+		rel_deadline++;
 +
 +	EV_SET(&ev, timerfd, EVFILT_TIMER, EV_ADD | EV_ENABLE | EV_ONESHOT,
 +	       0, rel_deadline, timers);
@@ -243,7 +251,7 @@
  }
  
  static void
-@@ -297,37 +337,49 @@
+@@ -297,37 +345,49 @@
  static void
  wl_timer_heap_release(struct wl_timer_heap *timers)
  {
@@ -287,6 +295,11 @@
 -	timer_fd = timerfd_create(CLOCK_MONOTONIC,
 -				  TFD_CLOEXEC | TFD_NONBLOCK);
 -	if (timer_fd < 0)
+-		return -1;
+-
+-	if (epoll_ctl(timers->base.loop->epoll_fd,
+-		      EPOLL_CTL_ADD, timer_fd, &ep) < 0) {
+-		close(timer_fd);
 +	/*
 +	 * Add the timer filter up front (disabled). This avoids error messages
 +	 * when the timer filter is removed before ever updating it. Arming and
@@ -298,11 +311,6 @@
 +		fprintf(stderr, "Could not add timer: %s\n",
 +		        strerror(errno));
  		return -1;
--
--	if (epoll_ctl(timers->base.loop->epoll_fd,
--		      EPOLL_CTL_ADD, timer_fd, &ep) < 0) {
--		close(timer_fd);
--		return -1;
  	}
  
 -	timers->base.fd = timer_fd;
@@ -311,7 +319,7 @@
  	return 0;
  }
  
-@@ -487,7 +539,6 @@
+@@ -487,7 +547,6 @@
  	heap_sift_up(timers->data, source);
  }
  
@@ -319,27 +327,25 @@
  static int
  wl_timer_heap_dispatch(struct wl_timer_heap *timers)
  {
-@@ -497,10 +548,18 @@
+@@ -497,6 +556,17 @@
  
  	clock_gettime(CLOCK_MONOTONIC, &now);
  
-+	/* The kqueue EVFILT_TIMER can fire up to one tick before the
-+	 * CLOCK_MONOTONIC deadline. This function is only entered when the
-+	 * timer armed for the earliest (root) deadline has fired, so the root
-+	 * is due even if `now` reads marginally short. Fire the root
-+	 * unconditionally and apply the strict deadline check only to the
-+	 * remaining timers. */
-+	bool root_due = true;
++	/*
++	 * Only fire timers whose deadline has passed, including the root.
++	 * The kqueue timer can go off for a deadline that is no longer the
++	 * root's: the root may have been disarmed while other timers stayed
++	 * active (the kqueue timer is then left armed), or re-armed while an
++	 * expired event was already queued, or the timer may fire a tick
++	 * early. In all these cases nothing is due yet, and set_timer() below
++	 * re-arms the kqueue timer for the real root deadline. Firing the root
++	 * unconditionally here runs timers early, e.g. sway's key-repeat
++	 * timer, so one key press runs a binding several times.
++	 */
  	while (timers->active > 0) {
  		root = timers->data[0];
--		if (time_lt(now, root->deadline))
-+		if (!root_due && time_lt(now, root->deadline))
- 			break;
-+		root_due = false;
- 
- 		wl_timer_heap_disarm(timers, root);
- 
-@@ -514,10 +573,10 @@
+ 		if (time_lt(now, root->deadline))
+@@ -514,10 +584,10 @@
  		list_tail->next_due = NULL;
  
  	if (timers->active > 0) {
@@ -352,7 +358,7 @@
  			return -1;
  	}
  
-@@ -534,7 +593,7 @@
+@@ -534,7 +604,7 @@
  
  static int
  wl_event_source_timer_dispatch(struct wl_event_source *source,
@@ -361,7 +367,7 @@
  {
  	struct wl_event_source_timer *timer;
  
-@@ -642,7 +701,7 @@
+@@ -642,7 +712,7 @@
  		if (tsource->heap_idx == 0) {
  			/* Only update the timerfd if the new deadline is
  			 * the earliest */
@@ -370,7 +376,7 @@
  				return -1;
  		}
  	} else {
-@@ -653,7 +712,7 @@
+@@ -653,7 +723,7 @@
  		if (timers->active == 0) {
  			/* Only update the timerfd if this was the last
  			 * active timer */
@@ -379,7 +385,7 @@
  				return -1;
  		}
  	}
-@@ -667,26 +726,38 @@
+@@ -667,26 +737,38 @@
  	struct wl_event_source base;
  	int signal_number;
  	wl_event_loop_signal_func_t func;
@@ -400,15 +406,16 @@
 -		(struct wl_event_source_signal *) source;
 -	struct signalfd_siginfo signal_info;
 -	int len;
-+	struct wl_event_loop *loop = source->loop;
-+	struct wl_event_source_signal *sig, *tmp;
-+	int signal_number = (int) ev->ident;
-+	int rc = 0;
- 
+-
 -	len = read(source->fd, &signal_info, sizeof signal_info);
 -	if (!(len == -1 && errno == EAGAIN) && len != sizeof signal_info)
 -		/* Is there anything we can do here?  Will this ever happen? */
 -		wl_log("signalfd read error: %s\n", strerror(errno));
++	struct wl_event_loop *loop = source->loop;
++	struct wl_event_source_signal *sig, *tmp;
++	int signal_number = (int) ev->ident;
++	int rc = 0;
++
 +	/*
 +	 * Multiple sources may watch the same signal, but kqueue delivers a
 +	 * single EVFILT_SIGNAL event for it. Dispatch every source registered
@@ -429,7 +436,7 @@
  }
  
  struct wl_event_source_interface signal_source_interface = {
-@@ -720,6 +791,7 @@
+@@ -720,6 +802,7 @@
  {
  	struct wl_event_source_signal *source;
  	sigset_t mask;
@@ -437,7 +444,7 @@
  
  	source = zalloc(sizeof *source);
  	if (source == NULL)
-@@ -727,15 +799,28 @@
+@@ -727,15 +810,28 @@
  
  	source->base.interface = &signal_source_interface;
  	source->signal_number = signal_number;
@@ -451,8 +458,7 @@
 -	source->func = func;
 +	source->base.fd = 0;
 +	add_source(loop, &source->base, WL_EVENT_READABLE, data);
- 
--	return add_source(loop, &source->base, WL_EVENT_READABLE, data);
++
 +	EV_SET(&ev, signal_number, EVFILT_SIGNAL, EV_ADD | EV_ENABLE, 0, 0,
 +	       source);
 +
@@ -464,21 +470,18 @@
 +	}
 +
 +	wl_list_insert(&loop->signal_list, &source->signal_link);
-+
+ 
+-	return add_source(loop, &source->base, WL_EVENT_READABLE, data);
 +	return &source->base;
  }
  
  /** \cond INTERNAL */
-@@ -832,24 +917,121 @@
+@@ -832,24 +928,121 @@
  wl_event_source_remove(struct wl_event_source *source)
  {
  	struct wl_event_loop *loop = source->loop;
 +	int ret = 0, saved_errno = 0;
- 
--	/* We need to explicitly remove the fd, since closing the fd
--	 * isn't enough in case we've dup'ed the fd. */
--	if (source->fd >= 0) {
--		epoll_ctl(loop->epoll_fd, EPOLL_CTL_DEL, source->fd, NULL);
++
 +	/*
 +	 * Since BSD doesn't treat all event sources as FDs, we need to
 +	 * differentiate by source interface.
@@ -518,7 +521,11 @@
 +			        "Error removing fd = %i from kqueue: %s\n",
 +			        source->fd, strerror(saved_errno));
 +		}
-+
+ 
+-	/* We need to explicitly remove the fd, since closing the fd
+-	 * isn't enough in case we've dup'ed the fd. */
+-	if (source->fd >= 0) {
+-		epoll_ctl(loop->epoll_fd, EPOLL_CTL_DEL, source->fd, NULL);
  		close(source->fd);
  		source->fd = -1;
 -	}
@@ -605,7 +612,7 @@
  	}
  
  	wl_list_remove(&source->link);
-@@ -892,14 +1074,15 @@
+@@ -892,14 +1085,15 @@
  	if (loop == NULL)
  		return NULL;
  
@@ -623,7 +630,7 @@
  
  	wl_priv_signal_init(&loop->destroy_signal);
  
-@@ -928,22 +1111,22 @@
+@@ -928,22 +1122,22 @@
  
  	wl_event_loop_process_destroy_list(loop);
  	wl_timer_heap_release(&loop->timers);
@@ -650,7 +657,7 @@
  		if (dispatch_result < 0) {
  			wl_log("Source dispatch function returned negative value!\n");
  			wl_log("This would previously accidentally suppress a follow-up dispatch\n");
-@@ -997,9 +1180,10 @@
+@@ -997,9 +1191,10 @@
  WL_EXPORT int
  wl_event_loop_dispatch(struct wl_event_loop *loop, int timeout)
  {
@@ -662,7 +669,7 @@
  	bool has_timers = false;
  	bool use_timeout = timeout > 0;
  	struct timespec now;
-@@ -1014,7 +1198,13 @@
+@@ -1014,7 +1209,13 @@
  	}
  
  	while (true) {
@@ -677,7 +684,7 @@
  		if (count >= 0)
  			break; /* have events or timeout */
  		else if (count < 0 && errno != EINTR && errno != EAGAIN)
-@@ -1036,27 +1226,40 @@
+@@ -1036,27 +1237,40 @@
  		return -1;
  
  	for (i = 0; i < count; i++) {
@@ -723,7 +730,7 @@
  	}
  
  	wl_event_loop_process_destroy_list(loop);
-@@ -1087,7 +1290,7 @@
+@@ -1087,7 +1301,7 @@
  WL_EXPORT int
  wl_event_loop_get_fd(struct wl_event_loop *loop)
  {
