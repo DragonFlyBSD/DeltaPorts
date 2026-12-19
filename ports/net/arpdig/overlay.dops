@@ -1,0 +1,6 @@
+port net/arpdig
+type port
+reason "base libpcap 1.11 marks pcap_dispatch warn_unused_result; WARNS adds -Werror"
+target @any
+
+mk add CFLAGS "-Wno-error=unused-result"
