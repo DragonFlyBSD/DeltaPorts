@@ -1,0 +1,11 @@
+--- src/build-system/Makefile.protobuf.in.orig
++++ src/build-system/Makefile.protobuf.in
+@@ -32,7 +32,7 @@
+ VERSION_MARKER_BASE = $(MODULE).using-protoc-
+ VERSION_MARKER = $(VERSION_MARKER_BASE)$(PROTOC_VERSION)
+ 
+-CAN_MOCK := $(shell grep generate_mock_code $(GRPC_CPP_PLUGIN))
++CAN_MOCK := $(shell grep -q generate_mock_code $(GRPC_CPP_PLUGIN) && echo yes)
+ ifneq "" "$(CAN_MOCK)"
+    MOCK_OPTION = generate_mock_code=true:
+    MOCK_HEADER = $(MODULE)_mock.grpc.pb.h
