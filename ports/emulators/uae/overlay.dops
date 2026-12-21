@@ -1,6 +1,10 @@
 port emulators/uae
 type port
-reason "use gcc's name for the warning FreeBSD's Makefile.in patch downgrades"
+reason "gcc's name for the downgraded warning; parallel sub-makes in src/tools race"
 target @any
 
 text replace-once file files/patch-src_Makefile.in from "-Wno-error=incompatible-function-pointer-types" to "-Wno-error=incompatible-pointer-types"
+
+# src/Makefile runs "gmake -C tools" for gencpu, genblitter and build68k
+# in parallel; they share objects, so build68k.o can be linked while empty.
+mk set MAKE_JOBS_UNSAFE "yes"
