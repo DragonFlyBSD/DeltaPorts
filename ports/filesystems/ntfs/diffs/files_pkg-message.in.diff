@@ -1,0 +1,24 @@
+--- files/pkg-message.in.orig
++++ files/pkg-message.in
+@@ -1,9 +1,18 @@
+ [
+ { type: install
+   message: <<EOM
+-NTFS-3G has been installed.  It requires fusefs(5) support to operate,
+-so issue the ``kldload fusefs'' command or ``sysrc kld_list+=fusefs''
+-to make it load automatically when the system starts.
++NTFS-3G has been installed.  It needs the fuse kernel module:
++``kldload fuse'', or fuse_load="YES" in /boot/loader.conf to load it
++at boot.  For /etc/fstab it must be in /boot/loader.conf, because
++rc.conf modules are loaded after the local filesystems.
++
++Use the type ntfs-3g in /etc/fstab.  If mount(8) does not find
++mount_ntfs-3g, link it into /usr/sbin:
++
++  ln -s %%PREFIX%%/sbin/mount_ntfs-3g /usr/sbin/mount_ntfs-3g
++
++The FreeBSD README describes some things differently: DragonFly has no
++late option, and mkntfs does not need -F for disk devices.
+ 
+ For further information, implementation details, and known issues see
+ the FreeBSD README (%%DOCSDIR%%/README.FreeBSD) in
