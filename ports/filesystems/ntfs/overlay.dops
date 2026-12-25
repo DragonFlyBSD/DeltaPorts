@@ -1,0 +1,12 @@
+port filesystems/ntfs
+type port
+reason "DragonFly character disk devices: mkntfs, device lock, ntfsresize reopen, mount(8) helper and updated package message"
+
+target @any
+
+mk bump PORTREVISION
+text line-insert-after file pkg-plist anchor "sbin/mkntfs" line "sbin/mount_ntfs-3g"
+patch apply diffs/files_pkg-message.in.diff
+mk target set post-install <<'MK'
+	${LN} -sf ../bin/ntfs-3g ${STAGEDIR}${PREFIX}/sbin/mount_ntfs-3g
+MK
