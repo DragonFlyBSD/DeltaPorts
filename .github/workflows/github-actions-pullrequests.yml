@@ -25,7 +25,7 @@ jobs:
         run: |
           cat changed-files.txt
       - name: Upload changed files
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: changed-files
           path: changed-files.txt
